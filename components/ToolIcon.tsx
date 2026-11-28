@@ -1,0 +1,23 @@
+import type { ToolIcon as Icon } from "@/lib/tools";
+
+export function ToolIcon({ icon, size = 18 }: { icon: Icon; size?: number }) {
+  const common = { className: "ic", viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": true } as const;
+  switch (icon) {
+    case "fretboard":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="6" width="19" height="12" rx="2" />
+          <path d="M8 6v12M13 6v12M17.5 6v12M2.5 10h19M2.5 14h19" strokeWidth={1.2} />
+          <circle cx="10.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "circle":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3.5" />
+          <path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9" strokeWidth={1.2} />
+        </svg>
+      );
+  }
+}
