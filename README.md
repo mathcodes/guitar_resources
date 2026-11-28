@@ -1,51 +1,31 @@
 # Fretboard Scale Visualizer
 
-A fully client-side guitar scale visualizer. No build step, no dependencies to install — just static HTML.
+A guitar, bass, and ukulele scale visualizer that runs entirely in the browser. It's a single static `index.html` with no build step and no dependencies to install.
+
+**Live:** https://guitar-resources-rouge.vercel.app
 
 ## Features
 
-- 9 tunings: Standard, Drop D, Open D/G/E/A, DADGAD, Eb, Full Step Down
-- 15 scales: Major, Minor, 5 Modes, Pentatonics, Blues, Harmonic/Melodic Minor, Whole Tone, Diminished, Chromatic
-- Equal-temperament fret taper (accurate neck geometry)
-- Root notes highlighted in red, scale tones in blue
-- 12–22 fret range selector
-- PDF export (landscape letter, via jsPDF CDN)
+- **Instruments and tunings:** 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 7-string (B standard, Drop A), 4- and 5-string bass, and ukulele (re-entrant gCEA)
+- **18 scales:** major, natural minor, the modes, major and minor pentatonic, blues and major blues, harmonic and melodic minor, Phrygian dominant, whole tone, both diminished scales, and chromatic
+- **Correct note spelling:** each scale uses each letter once, so B♭ major reads B♭ C D E♭ F G A, not A# C D D# F G A. Auto spelling picks whichever of ♯ or ♭ has fewer accidentals; you can also force ♯ or ♭.
+- **Labels:** show note names, scale degrees (1 ♭3 5…), intervals (R m3 P5…), or nothing
+- **Diatonic chords:** triads or 7th chords on every degree of any 7-note scale, with Roman numerals (I ii iii IV V vi vii°, ♭III+maj7, viiø7…). Selecting a chord highlights its root and tones and fades the other scale tones.
+- **CAGED:** shows all five shape positions as colored bands, or focuses on one shape. Works on standard-family tunings: standard, half/full step down, and 7-string standard.
+- **Audio:** click any fret to hear it (a Web Audio plucked-string synth). The Play button plays the scale up and back down, or arpeggiates and strums the selected chord, at an adjustable BPM. Dots pulse as their notes sound.
+- **Export:** PNG, or a landscape letter-size PDF, both on a printer-friendly light background
+- **Layout:** left-handed mode, 12–24 frets, and fret spacing that follows real fret geometry
+- **Theme:** dark and light themes matching [App Hub](https://mathcodes.github.io/app-hub/)
+- **Sharing:** every setting is saved in the URL hash, and the Share button copies the link
 
-## Deploy to Vercel
+**Keyboard:** `Space` play/stop · `T` toggle theme · `Esc` clear chord
 
-### Option 1 — Vercel CLI (fastest)
+## Local preview
+
 ```bash
-npm i -g vercel
-cd guitar-scale-viz
-vercel
-```
-Follow the prompts. Your app will be live at a `.vercel.app` URL within ~10 seconds.
-
-### Option 2 — Vercel Dashboard (drag & drop)
-1. Go to [vercel.com/new](https://vercel.com/new)
-2. Drag the `guitar-scale-viz` folder into the upload area
-3. Click **Deploy**
-
-### Option 3 — GitHub + Vercel (auto-deploy on push)
-1. Push this folder to a GitHub repo
-2. Import the repo at [vercel.com/new](https://vercel.com/new)
-3. Vercel auto-detects static HTML — click **Deploy**
-4. Every `git push` redeploys automatically
-
-## Local Preview
-```bash
-# Any static server works:
-npx serve .
-# or
-python3 -m http.server 3000
+python3 -m http.server 3000   # or: npx serve .
 ```
 
-## Project Structure
-```
-guitar-scale-viz/
-├── index.html     # Entire app (self-contained)
-├── vercel.json    # Vercel routing config
-└── README.md
-```
+## Deploy
 
-No framework, no bundler, no node_modules. Ships as a single HTML file.
+Vercel serves `index.html` as a static file (see `vercel.json`), and a push to `main` redeploys it.
