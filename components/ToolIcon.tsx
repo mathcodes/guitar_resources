@@ -19,5 +19,14 @@ export function ToolIcon({ icon, size = 18 }: { icon: Icon; size?: number }) {
           <path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9" strokeWidth={1.2} />
         </svg>
       );
+    case "score":
+      return (
+        <svg {...common}>
+          <path d="M3 7h18M3 10.5h18M3 14h18M3 17.5h18" strokeWidth={1.1} />
+          <path d="M10 17.5V6.5l6-1.5v11" />
+          <ellipse cx="8.5" cy="17.5" rx="1.9" ry="1.4" fill="currentColor" stroke="none" />
+          <ellipse cx="14.5" cy="16" rx="1.9" ry="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
   }
 }
