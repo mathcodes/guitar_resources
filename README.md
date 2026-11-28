@@ -18,12 +18,6 @@ npm run dev     # http://localhost:3000
 npm run build   # production build; every page except /api/omr is statically prerendered
 ```
 
-## Adding a tool
-
-1. Create `app/<slug>/page.tsx`, and put the tool's components in `components/<slug>/`.
-2. Add an entry to `lib/tools.ts`. The Tools dropdown and the landing page both read from that file.
-3. If the tool needs its own icon, add one to `components/ToolIcon.tsx`.
-
 ## Fretboard Scale Visualizer
 
 - **Instruments and tunings:** 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 7-string (B standard, Drop A), 4- and 5-string bass, and ukulele (re-entrant gCEA)
