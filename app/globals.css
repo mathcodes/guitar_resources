@@ -257,3 +257,66 @@ label.btn { cursor: pointer; }
   .tools { position: static; }
   .tools-menu { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; max-width: none; }
 }
+
+/* ───────────── Fretboard: piano keyboard view ───────────── */
+.neck.keyboard .pkey { cursor: pointer; transition: filter .12s; }
+.neck.keyboard .pkey:hover { filter: brightness(.93); }
+.neck.keyboard .pkey.tap { filter: brightness(.82) sepia(.4); }
+.switch.disabled { opacity: .45; cursor: not-allowed; }
+.field select:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ───────────── Fretboard: chord voicings ───────────── */
+.voicings-head h3, .tuner-head h3 { margin: 0 0 4px; font-size: 16px; }
+.voicings-card .sub, .tuner-card .sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+.voicing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin-top: 14px; }
+.voicing { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 10px 10px 8px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--bg-2); text-align: left; transition: border-color .15s, transform .15s var(--ease), background .15s; }
+.voicing:hover:not(:disabled) { border-color: var(--line-hi); transform: translateY(-1px); }
+.voicing:active:not(:disabled) { transform: scale(.98); }
+.voicing:disabled { opacity: .5; cursor: not-allowed; }
+.voicing.on { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 9%, var(--bg-2)); }
+.voicing .v-top { display: flex; align-items: baseline; gap: 6px; }
+.voicing .rn { font-family: var(--mono); font-size: 11.5px; color: var(--faint); font-weight: 600; }
+.voicing.on .rn { color: #f59e0b; }
+.voicing b { font-size: 15px; }
+.voicing .v-count { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.voicing .v-label { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voicing .v-none { padding: 30px 0; text-align: center; color: var(--faint); font-size: 12px; }
+.v-svg { width: 100%; height: 132px; display: block; }
+.v-svg.piano { height: 78px; margin: 18px 0 14px; }
+.v-svg .fret { stroke: var(--line-hi); stroke-width: 1; }
+.v-svg .str { stroke: var(--muted); stroke-width: 1; }
+.v-svg .nut { fill: var(--text); }
+.v-svg .base { fill: var(--muted); font-size: 10px; font-family: var(--mono); }
+.v-svg .sname { fill: var(--faint); font-size: 8px; font-family: var(--mono); }
+.v-svg .mute { fill: #f43f5e; font-size: 9px; font-weight: 700; }
+.v-svg .dtext { fill: #fff; font-weight: 700; font-family: Inter, system-ui, sans-serif; }
+.v-svg .wkey { fill: #f7f5ef; stroke: #b9b4a8; stroke-width: .6; }
+.v-svg .bkey { fill: #15161a; }
+.voicings-card .legend { margin-top: 12px; }
+.voicings-card .muted-key { color: var(--faint); font-size: 12px; }
+
+/* ───────────── Fretboard: tuner ───────────── */
+.tuner-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.tuner-head .tag { font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; color: var(--muted); background: var(--bg-2); border: 1px solid var(--line); margin-left: 6px; }
+.tuner-body { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 12px; transition: opacity .2s; }
+.tuner-body.off { opacity: .5; }
+.tuner-readout { display: flex; flex-direction: column; align-items: center; min-width: 120px; }
+.tuner-readout b { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -.03em; color: var(--text); transition: color .15s; }
+.tuner-readout b sub { font-size: 20px; font-weight: 600; color: var(--muted); margin-left: 2px; vertical-align: baseline; }
+.tuner-readout small { margin-top: 6px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.tuner-readout.ok b { color: #22c55e; }
+.tuner-readout.flat b { color: #f59e0b; }
+.tuner-readout.sharp b { color: #f43f5e; }
+.tuner-meter { width: min(320px, 100%); height: auto; }
+.tuner-meter .arc { fill: none; stroke: var(--line-hi); stroke-width: 8; stroke-linecap: round; }
+.tuner-meter .arc-ok { fill: none; stroke: #22c55e; stroke-width: 8; stroke-linecap: round; opacity: .8; }
+.tuner-meter .tick { stroke: var(--faint); stroke-width: 1.4; }
+.tuner-meter .lbl { fill: var(--faint); font-size: 10px; font-family: var(--mono); }
+.tuner-meter .needle { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.tuner-meter .needle.ok { stroke: #22c55e; }
+.tuner-meter .needle.flat { stroke: #f59e0b; }
+.tuner-meter .needle.sharp { stroke: #f43f5e; }
+.tuner-meter .hub { fill: var(--card); stroke: var(--line-hi); stroke-width: 2; }
+.tuner-strings { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.tuner-strings .chip.hot:not(.on) { border-color: #22c55e; }

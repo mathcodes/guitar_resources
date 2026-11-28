@@ -2,6 +2,7 @@
 
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { Keyboard, keyboardSize } from "@/components/fretboard/Keyboard";
 import { Neck, PAL, neckSize } from "@/components/fretboard/Neck";
 import type { FretState, Model } from "./theory";
 
@@ -12,12 +13,14 @@ function neckImage(M: Model, state: FretState): Promise<{ canvas: HTMLCanvasElem
   const host = document.createElement("div");
   const root = createRoot(host);
   flushSync(() =>
-    root.render(<Neck M={M} P={PAL.light} labels={state.labels} caged={state.caged} spelling={state.spell} lefty={state.lefty} exportMode />),
+    root.render(M.isPiano
+      ? <Keyboard M={M} P={PAL.light} labels={state.labels} exportMode />
+      : <Neck M={M} P={PAL.light} labels={state.labels} caged={state.caged} spelling={state.spell} lefty={state.lefty} exportMode />),
   );
   const svg = host.querySelector("svg")!;
   const markup = new XMLSerializer().serializeToString(svg);
   root.unmount();
-  const { W, H } = neckSize(M);
+  const { W, H } = M.isPiano ? keyboardSize(M) : neckSize(M);
 
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));

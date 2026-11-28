@@ -37,7 +37,7 @@ export const FX_DEFAULTS: Record<FxId, FxState> = {
 };
 
 /** Which voice each tuning family uses by default. */
-export const TUNING_SOUND: Record<string, InstrumentId> = { Guitar: "guitar", "7-string guitar": "guitar", Bass: "bass", Ukulele: "ukulele" };
+export const TUNING_SOUND: Record<string, InstrumentId> = { Piano: "piano", Guitar: "guitar", Bass: "bass", Ukulele: "ukulele" };
 
 const SOUND_KEY = "fsv-sound"; // same localStorage key as the static site
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
