@@ -175,6 +175,29 @@
 
     [hidden] { display: none !important; }
 
+    /* ───────────── Sound: instruments + effects ───────────── */
+    .card-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+    .card-head h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .sec-label { display: block; margin: 16px 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+    .inst-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .inst { display: flex; gap: 12px; align-items: center; text-align: left; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); transition: all .15s var(--ease); }
+    .inst:hover { border-color: var(--line-hi); transform: translateY(-1px); }
+    .inst .ico { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; letter-spacing: -.02em; color: var(--c);
+      background: color-mix(in srgb, var(--c) 13%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+    .inst b { display: block; font-size: 14px; font-weight: 650; }
+    .inst small { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .inst.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bg-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent); }
+    .fx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .fx { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); transition: border-color .15s, background .15s; }
+    .fx.on { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-2)); }
+    .fx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .fx-top b { display: block; font-size: 14px; font-weight: 650; }
+    .fx-top small { display: block; font-size: 12px; color: var(--muted); }
+    .fx-row { display: grid; grid-template-columns: 62px 1fr 60px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 7px; transition: opacity .15s; }
+    .fx-row input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .fx-row em { font-style: normal; font-family: var(--mono); font-size: 11.5px; text-align: right; color: var(--text); }
+    .fx:not(.on) .fx-row { opacity: .5; }
+
     /* ───────────── MIDI player ───────────── */
     .midi-card { position: relative; transition: border-color .15s, box-shadow .15s; }
     .midi-card.drag { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -200,11 +223,11 @@
     #neck .mnote .mcore { transform-box: fill-box; transform-origin: center; animation: pop .16s var(--ease); }
     @keyframes pop { from { transform: scale(.35); opacity: .2; } to { transform: scale(1); opacity: 1; } }
 
-    @media (max-width: 900px) { .controls-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 900px) { .controls-grid, .inst-grid, .fx-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) {
       .wrap { width: calc(100% - 24px); }
       .hero { padding-top: 28px; }
-      .controls-grid { grid-template-columns: 1fr; }
+      .controls-grid, .fx-grid { grid-template-columns: 1fr; }
       .top-links a { display: none; }
       .footer .keys { display: none; }
       .card { padding: 14px; }
@@ -286,6 +309,23 @@
         </div>
         <div class="chord-chips" id="chordChips"></div>
       </div>
+    </section>
+
+    <section class="card sound-card" aria-label="Sound">
+      <div class="card-head">
+        <div>
+          <h3>Sound</h3>
+          <p class="sub" id="soundInfo">Pick an instrument voice and stack effects. They apply to everything you hear: clicked frets, scale/chord playback and MIDI.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="soundTest" title="Play a short phrase with the current sound">♪ Test sound</button>
+          <button class="btn ghost" id="fxReset">Reset effects</button>
+        </div>
+      </div>
+      <span class="sec-label">Instrument</span>
+      <div class="inst-grid" id="instGrid" role="radiogroup" aria-label="Instrument sound"></div>
+      <span class="sec-label">Effects</span>
+      <div class="fx-grid" id="fxGrid"></div>
     </section>
 
     <section class="card midi-card" id="midiCard" aria-label="MIDI player">
@@ -803,8 +843,42 @@
     if (MP.song) { ensureMap(); drawActive(); }
   }
 
-  // ═════════════════════════ Audio (Karplus–Strong pluck) ═════════════════════════
-  let actx = null, master = null;
+  // ═════════════════════════ Sound settings ═════════════════════════
+  const INSTRUMENTS = {
+    guitar:  { name: "Guitar",  ico: "Gt", desc: "Steel-string acoustic pluck", color: "#f59e0b" },
+    ukulele: { name: "Ukulele", ico: "Uk", desc: "Nylon strings, bright & short", color: "#22c55e" },
+    piano:   { name: "Piano",   ico: "Pn", desc: "Hammered strings, rich decay", color: "#8b5cf6" },
+    bass:    { name: "Bass",    ico: "Bs", desc: "Deep, round electric bass", color: "#3b82f6" },
+  };
+  const FX_DEF = [
+    { id: "drive",  name: "Overdrive", desc: "Warm tube-style saturation", p: [
+      { k: "a", label: "Drive", fmt: (v) => Math.round(v * 100) + "%" },
+      { k: "b", label: "Tone",  fmt: (v) => (1.2 + v * 7).toFixed(1) + " kHz" } ] },
+    { id: "chorus", name: "Chorus", desc: "Stereo shimmer and width", p: [
+      { k: "a", label: "Rate",  fmt: (v) => (0.15 + v * 3.5).toFixed(2) + " Hz" },
+      { k: "b", label: "Depth", fmt: (v) => (0.5 + v * 6).toFixed(1) + " ms" } ] },
+    { id: "delay",  name: "Delay", desc: "Echo repeats", p: [
+      { k: "a", label: "Time",     fmt: (v) => Math.round(60 + v * 840) + " ms" },
+      { k: "b", label: "Feedback", fmt: (v) => Math.round((0.1 + v * 0.75) * 100) + "%" } ] },
+    { id: "reverb", name: "Reverb", desc: "Room to hall ambience", p: [
+      { k: "a", label: "Size", fmt: (v) => (0.6 + v * 3.4).toFixed(1) + " s" },
+      { k: "b", label: "Mix",  fmt: (v) => Math.round(v * 100) + "%" } ] },
+  ];
+  const FX_DEFAULTS = { drive: { on: false, a: 0.45, b: 0.55 }, chorus: { on: false, a: 0.3, b: 0.45 }, delay: { on: false, a: 0.35, b: 0.35 }, reverb: { on: false, a: 0.4, b: 0.35 } };
+  const SOUND = (() => {
+    const d = { inst: "guitar", fx: JSON.parse(JSON.stringify(FX_DEFAULTS)) };
+    try {
+      const saved = JSON.parse(localStorage.getItem("fsv-sound") || "null");
+      if (saved && INSTRUMENTS[saved.inst]) d.inst = saved.inst;
+      if (saved && saved.fx) for (const k in d.fx) if (saved.fx[k]) Object.assign(d.fx[k], saved.fx[k]);
+    } catch (e) {}
+    return d;
+  })();
+  const saveSound = () => { try { localStorage.setItem("fsv-sound", JSON.stringify(SOUND)); } catch (e) {} };
+
+  // ═════════════════════════ Audio engine ═════════════════════════
+  // voices → body EQ (per instrument) → overdrive → chorus → delay → reverb → master → limiter → out
+  let actx = null, master = null, bus = null, FX = null;
   const bufCache = new Map();
   function audio() {
     if (!actx) {
@@ -813,35 +887,229 @@
       actx = new AC();
       master = actx.createGain(); master.gain.value = 0.55;
       const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -12; comp.ratio.value = 6;
       master.connect(comp); comp.connect(actx.destination);
+      bus = buildBody(actx);
+      FX = buildFX(actx);
+      bus.out.connect(FX.input);
+      FX.output.connect(master);
+      setBody(SOUND.inst);
+      applyFX();
     }
     if (actx.state === "suspended") actx.resume();
     return actx;
   }
-  function pluck(midi) {
-    if (bufCache.has(midi)) return bufCache.get(midi);
-    const sr = actx.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
-    const len = Math.floor(sr * 2.6), N = Math.max(2, Math.round(sr / f));
+
+  // Body resonance / tone shaping per instrument.
+  const BODY = {
+    guitar:  { gain: 1.0,  p1: [105, 3, 1.1],  p2: [2400, 2.5, 0.9], shelf: [7000, -1] },
+    ukulele: { gain: 1.05, p1: [420, 4, 1.0],  p2: [3200, 2, 1.0],   shelf: [6000, -4] },
+    piano:   { gain: 0.9,  p1: [220, 1.5, 0.8], p2: [2800, 1, 0.8],  shelf: [9000, 1] },
+    bass:    { gain: 1.15, p1: [75, 4, 0.9],   p2: [800, 2, 1.2],    shelf: [2800, -9] },
+  };
+  function buildBody(c) {
+    const input = c.createGain(), p1 = c.createBiquadFilter(), p2 = c.createBiquadFilter(), sh = c.createBiquadFilter();
+    p1.type = p2.type = "peaking"; sh.type = "highshelf";
+    input.connect(p1); p1.connect(p2); p2.connect(sh);
+    return { input, p1, p2, sh, out: sh };
+  }
+  function setBody(inst) {
+    if (!bus) return;
+    const b = BODY[inst], t = actx.currentTime;
+    bus.input.gain.setTargetAtTime(b.gain, t, 0.02);
+    [[bus.p1, b.p1], [bus.p2, b.p2]].forEach(([f, [fr, g, q]]) => { f.frequency.setTargetAtTime(fr, t, 0.02); f.gain.setTargetAtTime(g, t, 0.02); f.Q.value = q; });
+    bus.sh.frequency.setTargetAtTime(b.shelf[0], t, 0.02); bus.sh.gain.setTargetAtTime(b.shelf[1], t, 0.02);
+  }
+
+  // ── Effects: every unit is input → dry/wet → out so toggling never clicks ──
+  function buildFX(c) {
+    const unit = () => { const input = c.createGain(), out = c.createGain(), dry = c.createGain(), wet = c.createGain(); input.connect(dry); dry.connect(out); wet.connect(out); wet.gain.value = 0; return { input, out, dry, wet }; };
+    const drive = unit();
+    drive.pre = c.createGain(); drive.shaper = c.createWaveShaper(); drive.shaper.oversample = "4x";
+    drive.tone = c.createBiquadFilter(); drive.tone.type = "lowpass"; drive.post = c.createGain();
+    drive.input.connect(drive.pre); drive.pre.connect(drive.shaper); drive.shaper.connect(drive.tone); drive.tone.connect(drive.post); drive.post.connect(drive.wet);
+
+    const chorus = unit();
+    chorus.lfo = c.createOscillator(); chorus.lfo.type = "sine";
+    chorus.dL = c.createDelay(0.06); chorus.dR = c.createDelay(0.06);
+    chorus.dL.delayTime.value = 0.018; chorus.dR.delayTime.value = 0.022;
+    chorus.mL = c.createGain(); chorus.mR = c.createGain();
+    chorus.pL = c.createStereoPanner(); chorus.pR = c.createStereoPanner(); chorus.pL.pan.value = -0.75; chorus.pR.pan.value = 0.75;
+    chorus.lfo.connect(chorus.mL); chorus.lfo.connect(chorus.mR);
+    chorus.mL.connect(chorus.dL.delayTime); chorus.mR.connect(chorus.dR.delayTime);
+    chorus.input.connect(chorus.dL); chorus.input.connect(chorus.dR);
+    chorus.dL.connect(chorus.pL); chorus.dR.connect(chorus.pR); chorus.pL.connect(chorus.wet); chorus.pR.connect(chorus.wet);
+    chorus.lfo.start();
+
+    const delay = unit();
+    delay.d = c.createDelay(2); delay.fb = c.createGain(); delay.lp = c.createBiquadFilter(); delay.lp.type = "lowpass"; delay.lp.frequency.value = 3600;
+    delay.input.connect(delay.d); delay.d.connect(delay.lp); delay.lp.connect(delay.fb); delay.fb.connect(delay.d); delay.lp.connect(delay.wet);
+
+    const reverb = unit();
+    reverb.conv = c.createConvolver();
+    reverb.input.connect(reverb.conv); reverb.conv.connect(reverb.wet);
+
+    drive.out.connect(chorus.input); chorus.out.connect(delay.input); delay.out.connect(reverb.input);
+    return { input: drive.input, output: reverb.out, drive, chorus, delay, reverb, irSize: -1 };
+  }
+  function driveCurve(amount) {
+    const k = 1 + amount * 60, n = 2048, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x)); }
+    // gentle asymmetry for even harmonics, like a tube stage
+    for (let i = 0; i < n; i++) curve[i] = curve[i] * 0.92 + 0.08 * curve[i] * Math.abs(curve[i]);
+    return curve;
+  }
+  function impulse(sec) {
+    const sr = actx.sampleRate, len = Math.floor(sr * sec), pre = Math.floor(sr * 0.012);
+    const ir = actx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = pre; i < len; i++) {
+        const t = (i - pre) / (len - pre);
+        const damp = 0.65 - 0.5 * t;                       // highs fade faster than lows
+        lp += damp * ((Math.random() * 2 - 1) - lp);
+        d[i] = lp * Math.pow(1 - t, 2.2) * (i < pre + sr * 0.004 ? 0.5 : 1);
+      }
+    }
+    return ir;
+  }
+  let irTimer = 0;
+  function applyFX() {
+    if (!FX) return;
+    const t = actx.currentTime, set = (param, v) => param.setTargetAtTime(v, t, 0.03);
+    const { drive, chorus, delay, reverb } = FX, F = SOUND.fx;
+
+    drive.shaper.curve = driveCurve(F.drive.a);
+    set(drive.pre.gain, 1 + F.drive.a * 3);
+    set(drive.tone.frequency, 1200 + F.drive.b * 7000);
+    set(drive.post.gain, 0.55 - F.drive.a * 0.2);
+    set(drive.dry.gain, F.drive.on ? 0 : 1); set(drive.wet.gain, F.drive.on ? 1 : 0);
+
+    set(chorus.lfo.frequency, 0.15 + F.chorus.a * 3.5);
+    const depth = (0.5 + F.chorus.b * 6) / 2000;
+    set(chorus.mL.gain, depth); set(chorus.mR.gain, -depth);
+    set(chorus.dry.gain, 1); set(chorus.wet.gain, F.chorus.on ? 0.75 : 0);
+
+    set(delay.d.delayTime, 0.06 + F.delay.a * 0.84);
+    set(delay.fb.gain, F.delay.on ? 0.1 + F.delay.b * 0.75 : 0);
+    set(delay.dry.gain, 1); set(delay.wet.gain, F.delay.on ? 0.42 : 0);
+
+    const size = +(0.6 + F.reverb.a * 3.4).toFixed(2);
+    if (size !== FX.irSize) {                                         // regenerate the room (debounced)
+      clearTimeout(irTimer);
+      const build = () => { reverb.conv.buffer = impulse(size); FX.irSize = size; };
+      FX.irSize < 0 ? build() : (irTimer = setTimeout(build, 120));
+    }
+    set(reverb.dry.gain, F.reverb.on ? 1 - F.reverb.b * 0.45 : 1);
+    set(reverb.wet.gain, F.reverb.on ? F.reverb.b * 1.6 : 0);
+  }
+
+  // ── Plucked strings: Karplus–Strong with fractional delay, pick-position comb and per-instrument decay ──
+  const PLUCK = {
+    guitar:  { t60: (m) => 4.8 * Math.pow(2, -(m - 40) / 22), cap: 3.0, smooth: 1, pick: 0.12, lp: 14, lpMax: 9500 },
+    ukulele: { t60: (m) => 1.7 * Math.pow(2, -(m - 60) / 26), cap: 1.8, smooth: 3, pick: 0.2,  lp: 9,  lpMax: 7000 },
+    bass:    { t60: (m) => 7.5 * Math.pow(2, -(m - 28) / 28), cap: 3.6, smooth: 4, pick: 0.25, lp: 6,  lpMax: 2600 },
+  };
+  function pluckBuf(inst, midi) {
+    const P = PLUCK[inst], sr = actx.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+    const T60 = Math.max(0.35, P.t60(midi));
+    const len = Math.floor(sr * Math.min(P.cap, Math.max(1, T60 * 0.9)));
     const buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1;
-    for (let i = 1; i < N; i++) d[i] = 0.55 * d[i] + 0.45 * d[i - 1];           // soften the pick
-    const decay = midi < 45 ? 0.9985 : midi > 76 ? 0.994 : 0.996;
-    for (let i = N; i < len; i++) d[i] = decay * 0.5 * (d[i - N] + d[i - N + 1]);
-    let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
-    const fade = Math.floor(sr * 0.15);
-    for (let i = 0; i < len; i++) d[i] = (d[i] / (peak || 1)) * (i > len - fade ? (len - i) / fade : 1);
-    bufCache.set(midi, buf);
+    const D = sr / f - 0.5, Di = Math.floor(D), fr = D - Di, L = Di + 2;
+    // excitation: noise, softened (finger/pick hardness), with a pluck-position comb
+    const ex = new Float32Array(L);
+    for (let i = 0; i < L; i++) ex[i] = Math.random() * 2 - 1;
+    for (let pass = 0; pass < P.smooth; pass++) for (let i = 1; i < L; i++) ex[i] = 0.5 * ex[i] + 0.5 * ex[i - 1];
+    const pp = Math.max(1, Math.round(P.pick * L));
+    for (let i = 0; i < L; i++) d[i] = ex[i] - ex[(i - pp + L) % L];
+    const rho = Math.pow(0.001, 1 / (T60 * f));                      // per-period loss for the target T60
+    for (let i = L; i < len; i++) {
+      const a = (1 - fr) * d[i - Di] + fr * d[i - Di - 1];
+      const b = (1 - fr) * d[i - Di - 1] + fr * d[i - Di - 2];
+      d[i] = rho * 0.5 * (a + b);
+    }
+    finish(d, sr);
     return buf;
+  }
+
+  // ── Piano: additive partials with string inharmonicity, double-decay, detuned unison and hammer thump ──
+  function pianoBuf(midi) {
+    const sr = actx.sampleRate, f0 = 440 * Math.pow(2, (midi - 69) / 12);
+    const tau = Math.max(0.4, Math.min(4.5, 3.4 * Math.pow(2, -(midi - 40) / 17)));
+    const len = Math.floor(sr * Math.min(3.6, Math.max(1.2, tau * 2.4)));
+    const buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    const B = 0.00011 * Math.pow(2, (midi - 48) / 16);               // inharmonicity grows up the keyboard
+    const unison = midi >= 45 ? [-0.00055, 0.00055] : [0];          // ±1 cent unison detune → natural beating
+    const maxN = midi < 48 ? 26 : midi < 72 ? 18 : 10;
+    for (const dt of unison) {
+      for (let n = 1; n <= maxN; n++) {
+        const fn = n * f0 * Math.sqrt(1 + B * n * n) * (1 + dt);
+        if (fn > sr * 0.45) break;
+        let amp = (0.12 + Math.abs(Math.sin((Math.PI * n) / 7.6))) / Math.pow(n, 1.1);   // hammer struck ~1/7.6 along
+        if (midi > 72) amp *= Math.pow(0.75, n - 1);
+        amp /= unison.length;
+        const tn = tau / (1 + 0.28 * (n - 1));
+        const k1 = Math.exp(-1 / (sr * tn * 0.16)), k2 = Math.exp(-1 / (sr * tn));
+        let e1 = 0.6 * amp, e2 = 0.4 * amp;
+        const w = (2 * Math.PI * fn) / sr, c = Math.cos(w), sn = Math.sin(w);
+        let re = 1, im = 0;
+        for (let i = 0; i < len; i++) {
+          const nr = re * c - im * sn; im = re * sn + im * c; re = nr;
+          d[i] += im * (e1 + e2);
+          e1 *= k1; e2 *= k2;
+          if (e2 < 1e-6 * amp && i > 4000) break;
+        }
+      }
+    }
+    const hl = Math.floor(sr * 0.014); let lp = 0;
+    for (let i = 0; i < hl; i++) { lp += 0.3 * ((Math.random() * 2 - 1) - lp); d[i] += lp * 0.25 * (1 - i / hl); }
+    const atk = Math.floor(sr * 0.0015);
+    for (let i = 0; i < atk; i++) d[i] *= i / atk;
+    finish(d, sr);
+    return buf;
+  }
+  function finish(d, sr) {
+    let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    const fade = Math.floor(sr * 0.15), len = d.length;
+    for (let i = 0; i < len; i++) d[i] = (d[i] / (peak || 1)) * (i > len - fade ? (len - i) / fade : 1);
+  }
+  function getBuf(midi, inst = SOUND.inst) {
+    const key = inst + ":" + midi;
+    if (bufCache.has(key)) return bufCache.get(key);
+    const buf = inst === "piano" ? pianoBuf(midi) : pluckBuf(inst, midi);
+    bufCache.set(key, buf);
+    return buf;
+  }
+  // Generate buffers for upcoming notes during idle time (piano voices are the expensive ones).
+  const warmQ = [];
+  function prewarm(midis) {
+    if (!actx) return;
+    for (const m of new Set(midis)) if (!bufCache.has(SOUND.inst + ":" + m)) warmQ.push([SOUND.inst, m]);
+    const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8 }), 30));
+    const work = (dl) => {
+      while (warmQ.length && dl.timeRemaining() > 4) { const [inst, m] = warmQ.shift(); getBuf(m, inst); }
+      if (warmQ.length) idle(work);
+    };
+    idle(work);
   }
   // One plucked voice. `dur` (seconds) adds a release so held notes end when the MIDI note does.
   function voice(midi, at, dur, vel, bag) {
-    const src = actx.createBufferSource(); src.buffer = pluck(midi);
-    const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = Math.min(9500, 440 * Math.pow(2, (midi - 69) / 12) * 14);
+    const inst = SOUND.inst;
+    const src = actx.createBufferSource(); src.buffer = getBuf(midi, inst);
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const P = PLUCK[inst] || { lp: 30, lpMax: 12000 };
+    const lp = actx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = Math.min(P.lpMax, f * P.lp * (0.6 + 0.6 * vel));        // harder hits are brighter
     const g = actx.createGain();
-    g.gain.setValueAtTime(vel * (midi < 40 ? 1.25 : 1), at);
-    src.connect(lp); lp.connect(g); g.connect(master);
+    g.gain.setValueAtTime(vel * (midi < 40 ? 1.2 : 1), at);
+    src.connect(lp); lp.connect(g); g.connect(bus.input);
     src.start(at);
-    if (dur != null) { g.gain.setTargetAtTime(0, at + Math.max(0.05, dur), 0.07); src.stop(at + Math.max(0.05, dur) + 0.6); }
+    if (dur != null) {
+      const rel = inst === "piano" ? 0.12 : inst === "bass" ? 0.09 : 0.07;   // damper / palm release
+      g.gain.setTargetAtTime(0, at + Math.max(0.05, dur), rel);
+      src.stop(at + Math.max(0.05, dur) + rel * 8);
+    }
     bag.add(src);
     src.onended = () => bag.delete(src);
   }
@@ -996,7 +1264,13 @@
 
   function bind() {
     const on = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
-    on("#tuning", "change", (e) => { state.tuning = e.target.value; update(); });
+    on("#tuning", "change", (e) => {
+      const before = (TUNINGS.find((t) => t.id === state.tuning) || TUNINGS[0]).inst;
+      state.tuning = e.target.value;
+      const after = (TUNINGS.find((t) => t.id === state.tuning) || TUNINGS[0]).inst;
+      if (after !== before && SOUND.inst !== "piano") setInstrument(TUNING_SOUND[after], true);
+      update();
+    });
     on("#key", "change", (e) => { state.key = +e.target.value; update(); });
     on("#scale", "change", (e) => { state.scale = e.target.value; update(); });
     on("#frets", "change", (e) => { state.frets = +e.target.value; update(); });
@@ -1040,6 +1314,56 @@
       else if (e.key === "Escape" && state.chord >= 0) { state.chord = -1; update(); }
     });
     window.addEventListener("hashchange", () => { readHash(); update(); });
+  }
+
+  // ═════════════════════════ Sound UI ═════════════════════════
+  const TUNING_SOUND = { Guitar: "guitar", "7-string guitar": "guitar", Bass: "bass", Ukulele: "ukulele" };
+  function renderSoundUI() {
+    $("#instGrid").innerHTML = Object.entries(INSTRUMENTS).map(([id, it]) =>
+      `<button class="inst${SOUND.inst === id ? " on" : ""}" data-inst="${id}" role="radio" aria-checked="${SOUND.inst === id}" style="--c:${it.color}">
+        <span class="ico" aria-hidden="true">${it.ico}</span><span><b>${it.name}</b><small>${it.desc}</small></span></button>`).join("");
+    $("#fxGrid").innerHTML = FX_DEF.map((fx) => {
+      const st = SOUND.fx[fx.id];
+      return `<div class="fx${st.on ? " on" : ""}" data-fx="${fx.id}">
+        <div class="fx-top"><div><b>${fx.name}</b><small>${fx.desc}</small></div>
+          <label class="switch" title="Turn ${fx.name} ${st.on ? "off" : "on"}"><input type="checkbox" data-fx-on="${fx.id}" ${st.on ? "checked" : ""} aria-label="${fx.name}" /><span class="track" aria-hidden="true"></span></label></div>
+        ${fx.p.map((p) => `<label class="fx-row"><span>${p.label}</span><input type="range" min="0" max="100" value="${Math.round(st[p.k] * 100)}" data-fx-p="${fx.id}.${p.k}" aria-label="${fx.name} ${p.label}" /><em>${p.fmt(st[p.k])}</em></label>`).join("")}
+      </div>`;
+    }).join("");
+    const active = FX_DEF.filter((f) => SOUND.fx[f.id].on).map((f) => f.name);
+    $("#soundInfo").textContent = `${INSTRUMENTS[SOUND.inst].name}${active.length ? " → " + active.join(" → ") : ", no effects"}. Applies to clicked frets, scale/chord playback and MIDI.`;
+  }
+  function setInstrument(id, quiet) {
+    if (!INSTRUMENTS[id] || id === SOUND.inst) return;
+    SOUND.inst = id; saveSound();
+    if (actx) { setBody(id); if (MP.notes.length) prewarm(MP.notes.map((n) => n.p)); }
+    renderSoundUI();
+    if (!quiet) testSound();
+  }
+  function testSound() {
+    if (!audio() || !lastModel) return;
+    const M = lastModel, root = lowestPos(M, M.rootPc) + (SOUND.inst === "piano" && M.tuning.inst !== "Bass" ? 12 : 0);
+    const third = M.notes.find((n) => n.semis === 3 || n.semis === 4), fifth = M.notes.find((n) => n.semis === 7);
+    const tones = [0, third ? third.semis : 4, fifth ? 7 : 7, 12];
+    tones.forEach((r, k) => playNote(root + r, k * 0.22, 0.75));
+    tones.forEach((r, k) => playNote(root + r, 1.0 + k * 0.03, 0.6));
+  }
+  function bindSound() {
+    $("#instGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-inst]"); if (b) setInstrument(b.dataset.inst); });
+    $("#fxGrid").addEventListener("change", (e) => {
+      const id = e.target.dataset.fxOn; if (!id) return;
+      SOUND.fx[id].on = e.target.checked; saveSound(); audio(); applyFX(); renderSoundUI();
+    });
+    $("#fxGrid").addEventListener("input", (e) => {
+      const key = e.target.dataset.fxP; if (!key) return;
+      const [id, k] = key.split(".");
+      SOUND.fx[id][k] = e.target.value / 100;
+      const def = FX_DEF.find((f) => f.id === id).p.find((p) => p.k === k);
+      e.target.nextElementSibling.textContent = def.fmt(SOUND.fx[id][k]);
+      saveSound(); applyFX();
+    });
+    $("#soundTest").addEventListener("click", testSound);
+    $("#fxReset").addEventListener("click", () => { SOUND.fx = JSON.parse(JSON.stringify(FX_DEFAULTS)); saveSound(); applyFX(); renderSoundUI(); toast("Effects reset"); });
   }
 
   // ═════════════════════════ MIDI: parse ═════════════════════════
@@ -1200,6 +1524,7 @@
     MP.maxDur = MP.notes.reduce((m, n) => Math.max(m, n.dur), 0.12);
     MP.folded = folded;
     MP.shift = shift;
+    prewarm(MP.notes.map((n) => n.p));
   }
 
   function ensureMap() {
@@ -1237,6 +1562,7 @@
 
   function midiPlay() {
     if (!MP.notes.length || !audio()) return;
+    prewarm(MP.notes.map((n) => n.p));
     if (playing) stop();
     if (MP.offset >= MP.dur - 0.05) MP.offset = 0;
     MP.startCtx = actx.currentTime + 0.06;
@@ -1442,12 +1768,14 @@
   }
 
   // Expose pure helpers for quick checks in the console.
-  window.FSV = { spell, chooseRoot, buildChord, cagedWindows, SCALES, KEYS, state, model, parseMidi, MP };
+  window.FSV = { spell, chooseRoot, buildChord, cagedWindows, SCALES, KEYS, state, model, parseMidi, MP, SOUND, audio: () => audio(), getBuf: (m, i) => getBuf(m, i), fx: () => FX };
 
   buildSelects();
   readHash();
   bind();
   bindMidi();
+  bindSound();
+  renderSoundUI();
   update();
 })();
 </script>
