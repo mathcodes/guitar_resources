@@ -6,7 +6,7 @@ Interactive guitar and music theory tools, built with Next.js and Motion. A **To
 
 | Tool | Route | What it does |
 | --- | --- | --- |
-| Fretboard Scale Visualizer | `/fretboard` | Scales, modes, CAGED shapes and diatonic chords on guitar, 7-string, bass and ukulele |
+| Fretboard Scale Visualizer | `/fretboard` | Scales, modes, CAGED shapes, chord voicings and a tuner on piano, guitar, bass and ukulele |
 | Circle of Fifths | `/circle-of-fifths` | A rotating key wheel with a sliding window, plus each key's chords, signature, scales and playable progressions |
 | Score to MIDI | `/score-to-midi` | Upload a PDF or photo of sheet music and get MIDI, MusicXML, a notation preview and playback on the fretboard |
 
@@ -26,7 +26,12 @@ npm run build   # production build; every page except /api/omr is statically pre
 
 ## Fretboard Scale Visualizer
 
-- **Instruments and tunings:** 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 7-string (B standard, Drop A), 4- and 5-string bass, and ukulele (re-entrant gCEA)
+- **Instruments and tunings:** piano (a C3–C6 keyboard, first in the list), 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 4- and 5-string bass, and ukulele (re-entrant gCEA)
+- **Piano view:** picking Piano swaps the neck for a three-octave keyboard with the same colours, labels, chord highlighting, MIDI playback and PNG/PDF export. Click a key to hear it. Choosing Piano also switches the sound to the piano voice.
+- **Chords in this scale:** a card for each diatonic chord (triads or 7ths, following the Triads/7ths switch), each with a chord diagram coloured by chord tone. Click a card to select that chord and hear it, then click again to step through its voicings.
+  - Guitar, bass and ukulele voicings are worked out for the current tuning (`lib/fretboard/voicings.ts`). Each voicing has the root in the bass and only chord tones, with every tone present (a 7th chord may drop its 5th). It fits a 4-fret span with at most 4 fingers, counting a barre as one, and mutes only on the bass side plus at most one inside the grip. The cards show one voicing per neck position, from low to high, up to 8.
+  - On piano, the voicings are the root position, each inversion, and a spread voicing.
+- **Tuner:** a chromatic tuner that uses the microphone and follows the selected tuning. It picks the nearest string automatically, or you can lock it to one string. While the tuner is off, clicking a string plays its reference pitch. Pitch detection uses YIN (`lib/fretboard/pitch.ts`) and goes down to about 27 Hz, so a 5-string bass's low B works. A note within ±5 cents counts as in tune.
 - **18 scales:** major, natural minor, the modes, major and minor pentatonic, blues and major blues, harmonic and melodic minor, Phrygian dominant, whole tone, both diminished scales, and chromatic
 - **Correct note spelling:** each scale uses each letter once. Auto spelling picks whichever of ♯ or ♭ has fewer accidentals, or you can force ♯ or ♭.
 - **Labels:** note names, scale degrees, intervals, or nothing
@@ -78,11 +83,11 @@ npm run build   # production build; every page except /api/omr is statically pre
 app/                       routes (/, /fretboard, /circle-of-fifths, /score-to-midi), global styles
 app/api/omr/route.ts       sheet music → Score JSON via AI Gateway
 components/SiteHeader.tsx  header with the Tools dropdown and theme toggle
-components/fretboard/      FretboardApp (state, playback, export UI), Neck (SVG), SoundCard, MidiCard, useMidiPlayer
+components/fretboard/      FretboardApp (state, playback, export UI), Neck and Keyboard (SVG), ChordVoicings, TunerCard + useTuner, SoundCard, MidiCard, useMidiPlayer
 components/circle-of-fifths/
 lib/tools.ts               tool registry
 lib/theme.ts               dark/light theme hook; the localStorage key is the same as on the old site
-lib/fretboard/             theory model, audio engine (voices + effects), MIDI parse/map/key detection, PNG/PDF export
+lib/fretboard/             theory model, audio engine (voices + effects), MIDI parse/map/key detection, chord voicings, pitch detection, PNG/PDF export
 lib/circle-of-fifths/      key data and chord synth
 lib/score/                 Score schema, MusicXML and MIDI writers, hand-off to the fretboard
 components/score-to-midi/  upload UI and the OSMD notation preview

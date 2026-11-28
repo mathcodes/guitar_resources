@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { audio, ctx, hush, prewarm, subscribeSound, voice } from "@/lib/fretboard/audio";
 import { type MappedNote, type Song, detectKey, fmtTime, mapSong, parseMidi, sampleSong } from "@/lib/fretboard/midi";
 import { KEYS, type Model, type Spelling, mod, sym } from "@/lib/fretboard/theory";
+import { keyboardGeo } from "./Keyboard";
 import { neckGeo } from "./Neck";
 
 export const MIDI_IN = "#22c55e";
@@ -80,17 +81,29 @@ export function useMidiPlayer({ M, spell, lefty, onBeforePlay, toast }: Opts) {
       }
     }
     for (const [id, g] of MP.shown) if (!act.has(id)) { g.remove(); MP.shown.delete(id); }
-    const G = neckGeo(M, lefty);
+    // Piano: place on the key; guitar family: on the string/fret the mapper chose.
+    let place: (n: MappedNote) => { cx: number; cy: number } | null, R: number;
+    if (M.isPiano) {
+      const K = keyboardGeo(M);
+      R = K.r;
+      place = (n) => { const k = K.at(n.p); return k && { cx: k.cx, cy: k.cy }; };
+    } else {
+      const G = neckGeo(M, lefty);
+      R = G.r;
+      place = (n) => ({ cx: G.X(G.midX(n.f)), cy: G.yOf(G.nS - 1 - n.s) });
+    }
     for (const [id, n] of act) {
       if (MP.shown.has(id)) continue;
+      const pos = place(n);
+      if (!pos) continue;
+      const { cx, cy } = pos;
       const color = M.byPc.has(mod(n.p, 12)) ? MIDI_IN : MIDI_OUT;
-      const cx = G.X(G.midX(n.f)), cy = G.yOf(G.nS - 1 - n.s);
       const g = svgEl("g", { class: "mnote" }, layer);
       const c = svgEl("g", { class: "mcore" }, g);
-      svgEl("circle", { cx, cy, r: G.r + 6, fill: color, opacity: 0.25 }, c);
-      svgEl("circle", { cx, cy, r: G.r + 1, fill: color, stroke: "#fff", "stroke-width": 1.5 }, c);
+      svgEl("circle", { cx, cy, r: R + 6, fill: color, opacity: 0.25 }, c);
+      svgEl("circle", { cx, cy, r: R + 1, fill: color, stroke: "#fff", "stroke-width": 1.5 }, c);
       const name = noteName(n.p, M, spell);
-      const fs = ([...name].length <= 1 ? 0.95 : 0.8) * G.r;
+      const fs = ([...name].length <= 1 ? 0.95 : 0.8) * R;
       svgEl("text", { x: cx, y: cy + fs * 0.36, "text-anchor": "middle", "font-size": fs.toFixed(1), "font-weight": 700, "font-family": "Inter, system-ui, sans-serif", fill: "#0b0d12" }, c, name);
       MP.shown.set(id, g);
     }

@@ -129,6 +129,8 @@ export interface Tuning {
 }
 
 export const TUNINGS: Tuning[] = [
+  // The piano is modelled as one "string" from C3 with 36 "frets" (C3–C6), so scale/chord/MIDI logic works unchanged.
+  { id: "piano",      inst: "Piano",           label: "Keyboard (C3–C6)",      notes: "C3" },
   { id: "standard",   inst: "Guitar",          label: "Standard",              notes: "E2 A2 D3 G3 B3 E4" },
   { id: "dropD",      inst: "Guitar",          label: "Drop D",                notes: "D2 A2 D3 G3 B3 E4" },
   { id: "halfDown",   inst: "Guitar",          label: "Half step down",        notes: "Eb2 Ab2 Db3 Gb3 Bb3 Eb4" },
@@ -140,8 +142,6 @@ export const TUNINGS: Tuning[] = [
   { id: "openE",      inst: "Guitar",          label: "Open E",                notes: "E2 B2 E3 G#3 B3 E4" },
   { id: "openA",      inst: "Guitar",          label: "Open A",                notes: "E2 A2 E3 A3 C#4 E4" },
   { id: "openC",      inst: "Guitar",          label: "Open C",                notes: "C2 G2 C3 G3 C4 E4" },
-  { id: "seven",      inst: "7-string guitar", label: "Standard (B)",          notes: "B1 E2 A2 D3 G3 B3 E4" },
-  { id: "sevenDropA", inst: "7-string guitar", label: "Drop A",                notes: "A1 E2 A2 D3 G3 B3 E4" },
   { id: "bass4",      inst: "Bass",            label: "4-string",              notes: "E1 A1 D2 G2" },
   { id: "bass4DropD", inst: "Bass",            label: "4-string drop D",       notes: "D1 A1 D2 G2" },
   { id: "bass5",      inst: "Bass",            label: "5-string",              notes: "B0 E1 A1 D2 G2" },
@@ -214,6 +214,7 @@ export interface FretState {
 }
 
 export const FRET_OPTIONS = [12, 15, 17, 21, 22, 24];
+export const PIANO_KEYS = 36; // C3 → C6
 
 export const DEFAULTS: FretState = { tuning: "standard", key: 0, scale: "major", frets: 22, labels: "note", spell: "auto", caged: "off", chord: -1, sev: false, lefty: false };
 
@@ -246,7 +247,8 @@ export function hashFromState(s: FretState) {
 
 // ═════════════════════════ Model ═════════════════════════
 export function buildModel(state: FretState) {
-  const tuning = TUNINGS.find((t) => t.id === state.tuning) || TUNINGS[0];
+  const tuning = TUNINGS.find((t) => t.id === state.tuning) || TUNINGS[1];
+  const isPiano = tuning.inst === "Piano";
   const strings: GString[] = tuning.notes.split(" ").map((n) => ({ name: sym(n.replace(/-?\d+$/, "")), midi: noteToMidi(n) }));
   const scale = SCALES[state.scale] ?? SCALES[DEFAULTS.scale];
   const degs = scale.degs.split(" ");
@@ -255,11 +257,12 @@ export function buildModel(state: FretState) {
   const byPc = new Map(notes.map((n) => [n.pc, n]));
   const heptatonic = degs.length === 7 && new Set(degs.map((d) => parseDeg(d).num)).size === 7;
   const chord = heptatonic && state.chord >= 0 ? buildChord(notes, state.chord, state.sev) : null;
-  const aIdx = cagedAString(strings);
+  const aIdx = isPiano ? -1 : cagedAString(strings);
   const cagedOn = aIdx >= 0 && state.caged !== "off";
-  const windows = cagedOn ? cagedWindows(strings[aIdx].midi, state.key, state.frets) : [];
+  const nFrets = isPiano ? PIANO_KEYS : state.frets;
+  const windows = cagedOn ? cagedWindows(strings[aIdx].midi, state.key, nFrets) : [];
   const focus = cagedOn && state.caged !== "all" ? windows.filter((w) => w.s === state.caged) : null;
-  return { tuning, strings, scale, degs, rootName, rootPc: state.key, notes, byPc, heptatonic, chord, cagedAvail: aIdx >= 0, cagedOn, windows, focus, nFrets: state.frets };
+  return { tuning, strings, scale, degs, rootName, rootPc: state.key, notes, byPc, heptatonic, chord, cagedAvail: aIdx >= 0, cagedOn, windows, focus, nFrets, isPiano };
 }
 
 export type Model = ReturnType<typeof buildModel>;

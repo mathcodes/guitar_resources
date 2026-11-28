@@ -10,9 +10,12 @@ import {
 } from "@/lib/fretboard/theory";
 import { takePendingMidi } from "@/lib/score/handoff";
 import { useTheme } from "@/lib/theme";
+import { ChordVoicings } from "./ChordVoicings";
+import { Keyboard } from "./Keyboard";
 import { MidiCard } from "./MidiCard";
 import { Neck, PAL } from "./Neck";
 import { SoundCard } from "./SoundCard";
+import { TunerCard } from "./TunerCard";
 import { MIDI_IN, MIDI_OUT, useMidiPlayer } from "./useMidiPlayer";
 
 const isHeptatonic = (scale: string) => {
@@ -162,7 +165,9 @@ export function FretboardApp() {
   // ---- derived text ----
   const ch = M.chord;
   const title = `${sym(M.rootName)} ${M.scale.name}`;
-  let subtitle = `${M.tuning.inst} · ${M.tuning.label} (${M.strings.map((s) => s.name).join(" ")}) · ${M.notes.length} notes`;
+  let subtitle = M.isPiano
+    ? `Piano · C3–C6 · ${M.notes.length} notes`
+    : `${M.tuning.inst} · ${M.tuning.label} (${M.strings.map((s) => s.name).join(" ")}) · ${M.notes.length} notes`;
   if (ch) subtitle += ` · ${ch.rn} = ${ch.name}: ${ch.tones.map((t) => sym(t.name)).join(" ")}`;
   if (M.focus) subtitle += ` · ${state.caged} shape`;
 
@@ -176,7 +181,7 @@ export function FretboardApp() {
   if (midi.song) legend.push([MIDI_IN, "MIDI note (in scale)"], [MIDI_OUT, "MIDI note (outside scale)"]);
 
   const onNeckDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    const h = (e.target as Element).closest(".hit") as SVGRectElement | null;
+    const h = (e.target as Element).closest(".hit, .pkey") as SVGRectElement | null;
     if (!h) return;
     playNote(+h.dataset.midi!, 0, 0.85);
     h.classList.add("tap");
@@ -197,18 +202,19 @@ export function FretboardApp() {
     <>
       <main className="wrap">
         <section className="hero">
-          <p className="eyebrow">Guitar · 7-string · Bass · Ukulele</p>
+          <p className="eyebrow">Piano · Guitar · Bass · Ukulele</p>
           <h1>Fretboard <span className="grad">Scale Visualizer</span></h1>
-          <p className="lede">Scales, modes, CAGED shapes and diatonic chords on any tuning. Click any fret to hear it.</p>
+          <p className="lede">Scales, modes, CAGED shapes, chord voicings and a tuner, on any tuning or on piano. Click any fret or key to hear it.</p>
         </section>
 
         <section className="card" aria-label="Settings">
           <div className="controls-grid">
-            <label className="field"><span>Tuning</span>
+            <label className="field"><span>Instrument · tuning</span>
               <select value={state.tuning} onChange={(e) => {
-                // Follow the instrument family (bass → Bass voice, uke → Ukulele) unless Piano is chosen.
+                // Follow the instrument family (piano → Piano, bass → Bass, uke → Ukulele). A Piano voice picked
+                // by hand on a guitar tuning is kept until the instrument family changes back from Piano.
                 const before = M.tuning.inst, after = (TUNINGS.find((t) => t.id === e.target.value) ?? TUNINGS[0]).inst;
-                if (after !== before && getSound().inst !== "piano") setInstrument(TUNING_SOUND[after]);
+                if (after !== before && (after === "Piano" || before === "Piano" || getSound().inst !== "piano")) setInstrument(TUNING_SOUND[after]);
                 update({ tuning: e.target.value });
               }}>
                 {Object.entries(TUNING_GROUPS).map(([inst, ts]) => (
@@ -236,8 +242,9 @@ export function FretboardApp() {
                 ))}
               </select>
             </label>
-            <label className="field"><span>Frets</span>
-              <select value={state.frets} onChange={(e) => update({ frets: +e.target.value })}>
+            <label className="field"><span>{M.isPiano ? "Range" : "Frets"}</span>
+              <select value={M.isPiano ? "piano" : state.frets} disabled={M.isPiano} onChange={(e) => update({ frets: +e.target.value })}>
+                {M.isPiano && <option value="piano">3 octaves</option>}
                 {FRET_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </label>
@@ -252,13 +259,13 @@ export function FretboardApp() {
                 options={[{ v: "auto", label: "Auto" }, { v: "sharp", label: "♯" }, { v: "flat", label: "♭" }]} />
             </div>
             <div className={`opt ${M.cagedAvail ? "" : "disabled"}`}
-              title={M.cagedAvail ? "Highlight CAGED shape positions" : "CAGED needs a guitar tuned in standard intervals (Standard, Half/Full step down, 7-string standard)"}>
+              title={M.cagedAvail ? "Highlight CAGED shape positions" : "CAGED needs a guitar tuned in standard intervals (Standard, Half or Full step down)"}>
               <span className="opt-label">CAGED</span>
               <Seg label="CAGED shape" value={M.cagedAvail ? state.caged : "off"} onChange={(v) => update({ caged: v })}
                 options={(["off", "all", "C", "A", "G", "E", "D"] as const).map((v) => ({ v, label: v === "off" ? "Off" : v === "all" ? "All" : v }))} />
             </div>
-            <label className="switch">
-              <input type="checkbox" checked={state.lefty} onChange={(e) => update({ lefty: e.target.checked })} />
+            <label className={`switch ${M.isPiano ? "disabled" : ""}`}>
+              <input type="checkbox" disabled={M.isPiano} checked={state.lefty} onChange={(e) => update({ lefty: e.target.checked })} />
               <span className="track" aria-hidden /><span>Left-handed</span>
             </label>
           </div>
@@ -320,14 +327,23 @@ export function FretboardApp() {
           </div>
         </section>
 
+        <ChordVoicings M={M} seventh={state.sev} labels={state.labels} selected={state.chord}
+          onSelect={(i) => update({ chord: i })} />
+
+        <TunerCard M={M} toast={toast} />
+
         <SoundCard M={M} toast={toast} />
 
         <MidiCard mp={midi} currentKey={state.key} currentScale={state.scale}
           onApplyKey={(pc, scale) => update({ key: pc, scale, chord: -1 })} />
 
-        <section className="card neck-card" aria-label="Fretboard">
+        <section className="card neck-card" aria-label={M.isPiano ? "Keyboard" : "Fretboard"}>
           <div className="neck-scroll" ref={neckWrap}>
-            <Neck M={M} P={P} labels={state.labels} caged={state.caged} spelling={state.spell} lefty={state.lefty} onPointerDown={onNeckDown} midiLayerRef={midi.refs.layerRef} />
+            {M.isPiano ? (
+              <Keyboard M={M} P={P} labels={state.labels} onPointerDown={onNeckDown} midiLayerRef={midi.refs.layerRef} />
+            ) : (
+              <Neck M={M} P={P} labels={state.labels} caged={state.caged} spelling={state.spell} lefty={state.lefty} onPointerDown={onNeckDown} midiLayerRef={midi.refs.layerRef} />
+            )}
           </div>
           <div className="legend">
             {legend.map(([c, t]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
@@ -336,7 +352,7 @@ export function FretboardApp() {
       </main>
 
       <footer className="wrap footer">
-        <span>Click any fret to hear it · tap a note or chord above to select or play it.</span>
+        <span>Click any fret or key to hear it · tap a note or chord above to select or play it.</span>
         <span className="keys"><kbd>Space</kbd> play/stop (MIDI when loaded) · <kbd>T</kbd> theme · <kbd>Esc</kbd> clear chord</span>
       </footer>
       {toastEl}
