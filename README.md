@@ -8,13 +8,14 @@ Interactive guitar and music theory tools, built with Next.js and Motion. A **To
 | --- | --- | --- |
 | Fretboard Scale Visualizer | `/fretboard` | Scales, modes, CAGED shapes and diatonic chords on guitar, 7-string, bass and ukulele |
 | Circle of Fifths | `/circle-of-fifths` | A rotating key wheel with a sliding window, plus each key's chords, signature, scales and playable progressions |
+| Score to MIDI | `/score-to-midi` | Upload a PDF or photo of sheet music and get MIDI, MusicXML, a notation preview and playback on the fretboard |
 
 ## Run locally
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
-npm run build   # production build; every page is statically prerendered
+npm run build   # production build; every page except /api/omr is statically prerendered
 ```
 
 ## Adding a tool
@@ -60,10 +61,22 @@ npm run build   # production build; every page is statically prerendered
 - **Related keys:** buttons to jump to closely related keys, and a G♭/F♯ spelling switch
 - **Keyboard:** `←/→` move the window, `Shift+←/→` turn the wheel, `Home` resets
 
+## Score to MIDI
+
+- **Input:** a PDF or a PNG/JPG/WebP photo of printed sheet music, up to 4 MB. An optional hint box passes notes to the model, for example "only the guitar part" or "Drop D tuning".
+- **How it works:** `POST /api/omr` sends the file to a vision model on Vercel AI Gateway (default `anthropic/claude-sonnet-5.5`). The model returns structured JSON (parts, measures, notes with pitch and duration), validated with zod (`lib/score/schema.ts`). The browser then builds the MusicXML (`lib/score/musicxml.ts`) and the MIDI file (`lib/score/midi-writer.ts`) from that JSON in code, so the model never has to write MusicXML by hand.
+- **Output:** a notation preview drawn with OpenSheetMusicDisplay, MIDI and MusicXML downloads, and **Play on fretboard**, which opens the result in the Fretboard Visualizer's MIDI player.
+- **Checks:** measures whose beats don't add up to the time signature are listed, along with anything the model said it couldn't read.
+- **Guitar notation:** guitar parts use the treble clef with an 8 below and sound an octave lower than written. Tab-only staves are read and converted to notes, assuming standard tuning unless the score says otherwise.
+- **Limits:** clean, printed single-line parts work best. Dense piano scores, several voices on one staff, and handwriting will need fixing, so open the MusicXML in MuseScore. Only the top voice of each staff is kept, and repeats aren't expanded.
+
+**Setup:** on Vercel, AI Gateway authenticates with the project's OIDC token, so nothing extra is needed once AI Gateway is enabled for the team. Locally, put `AI_GATEWAY_API_KEY=...` in `.env.local` (or run `vercel env pull`). To use a different model, set `OMR_MODEL` to any AI Gateway vision model that supports structured output.
+
 ## Project layout
 
 ```
-app/                       routes (/, /fretboard, /circle-of-fifths), global styles
+app/                       routes (/, /fretboard, /circle-of-fifths, /score-to-midi), global styles
+app/api/omr/route.ts       sheet music → Score JSON via AI Gateway
 components/SiteHeader.tsx  header with the Tools dropdown and theme toggle
 components/fretboard/      FretboardApp (state, playback, export UI), Neck (SVG), SoundCard, MidiCard, useMidiPlayer
 components/circle-of-fifths/
@@ -71,6 +84,8 @@ lib/tools.ts               tool registry
 lib/theme.ts               dark/light theme hook; the localStorage key is the same as on the old site
 lib/fretboard/             theory model, audio engine (voices + effects), MIDI parse/map/key detection, PNG/PDF export
 lib/circle-of-fifths/      key data and chord synth
+lib/score/                 Score schema, MusicXML and MIDI writers, hand-off to the fretboard
+components/score-to-midi/  upload UI and the OSMD notation preview
 styles/                    per-tool CSS, scoped under each tool's root class
 ```
 

@@ -1,0 +1,24 @@
+/* Score to MIDI — scoped under .stm */
+.stm-drop { transition: border-color .15s, box-shadow .15s; }
+.stm-drop.drag { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+.stm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.stm-head h3 { margin: 0 0 4px; font-size: 16px; }
+.stm-head .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.stm .sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+.stm-hint { margin-top: 14px; }
+.stm-hint textarea {
+  width: 100%; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg-2); font: inherit; font-size: 14px; color: var(--text);
+}
+.stm-hint textarea:focus { outline: none; border-color: var(--accent); }
+.stm-go { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.stm .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.stm-error { margin: 12px 0 0; color: #f43f5e; font-size: 14px; }
+.stm-warn {
+  margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.stm-warn ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+/* OSMD draws black-on-white, so the preview stays on paper in both themes. */
+.stm-preview { margin-top: 14px; background: #fff; color: #000; border-radius: 10px; padding: 8px; overflow-x: auto; min-height: 120px; }

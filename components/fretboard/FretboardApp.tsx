@@ -8,6 +8,7 @@ import {
   DEFAULTS, FRET_OPTIONS, INT_NAME, KEYS, SCALES, TUNINGS,
   type FretState, type Model, buildChord, buildModel, hashFromState, lowestPos, parseDeg, stateFromHash, sym,
 } from "@/lib/fretboard/theory";
+import { takePendingMidi } from "@/lib/score/handoff";
 import { useTheme } from "@/lib/theme";
 import { MidiCard } from "./MidiCard";
 import { Neck, PAL } from "./Neck";
@@ -99,6 +100,17 @@ export function FretboardApp() {
     M, spell: state.spell, lefty: state.lefty, toast,
     onBeforePlay: () => { if (playingRef.current) stop(); },
   });
+
+  // A score converted on /score-to-midi arrives here via sessionStorage.
+  const loadMidiFile = midi.loadFile;
+  useEffect(() => {
+    const f = takePendingMidi();
+    if (f) {
+      loadMidiFile(f);
+      toast(`Loaded “${f.name.replace(/\.mid$/, "")}”. Press Play in the MIDI player.`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const startPlayback = useCallback(() => {
     const { M, bpm } = latest.current;

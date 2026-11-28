@@ -1,7 +1,7 @@
 // Single source of truth for the Tools dropdown and the landing page.
 // Add a tool: create app/<slug>/page.tsx, then add an entry here.
 
-export type ToolIcon = "fretboard" | "circle";
+export type ToolIcon = "fretboard" | "circle" | "score";
 
 export interface Tool {
   href: string;
@@ -35,6 +35,17 @@ export const TOOL_GROUPS: ToolGroup[] = [
         name: "Circle of Fifths",
         blurb: "Rotating key wheel with chords, key signatures and progressions.",
         icon: "circle",
+      },
+    ],
+  },
+  {
+    label: "Convert",
+    tools: [
+      {
+        href: "/score-to-midi",
+        name: "Score to MIDI",
+        blurb: "Turn a PDF or photo of sheet music into MIDI and MusicXML.",
+        icon: "score",
       },
     ],
   },
