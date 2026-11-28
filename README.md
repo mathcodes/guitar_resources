@@ -13,12 +13,13 @@ A guitar, bass, and ukulele scale visualizer that runs entirely in the browser. 
 - **Diatonic chords:** triads or 7th chords on every degree of any 7-note scale, with Roman numerals (I ii iii IV V vi vii°, ♭III+maj7, viiø7…). Selecting a chord highlights its root and tones and fades the other scale tones.
 - **CAGED:** shows all five shape positions as colored bands, or focuses on one shape. Works on standard-family tunings: standard, half/full step down, and 7-string standard.
 - **Audio:** click any fret to hear it (a Web Audio plucked-string synth). The Play button plays the scale up and back down, or arpeggiates and strums the selected chord, at an adjustable BPM. Dots pulse as their notes sound.
+- **MIDI player:** upload a `.mid` file (or drop one on the card) and press Play. Each note is assigned a string and fret near the current hand position and lights up while it sounds: green when it's in the selected scale, pink when it's outside it. You can pick a track (drums are excluded), set speed from 0.5× to 1.5×, transpose ±12 semitones, and seek. Songs are shifted by octaves to fit the instrument, and the player suggests the song's key, which you can show with one click. A public-domain sample (Ode to Joy) is built in.
 - **Export:** PNG, or a landscape letter-size PDF, both on a printer-friendly light background
 - **Layout:** left-handed mode, 12–24 frets, and fret spacing that follows real fret geometry
 - **Theme:** dark and light themes matching [App Hub](https://mathcodes.github.io/app-hub/)
 - **Sharing:** every setting is saved in the URL hash, and the Share button copies the link
 
-**Keyboard:** `Space` play/stop · `T` toggle theme · `Esc` clear chord
+**Keyboard:** `Space` play/stop (plays the MIDI file when one is loaded) · `T` toggle theme · `Esc` clear chord
 
 ## Local preview
 
