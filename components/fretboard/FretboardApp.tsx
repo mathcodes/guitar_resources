@@ -14,7 +14,7 @@ import { ChordVoicings } from "./ChordVoicings";
 import { Keyboard } from "./Keyboard";
 import { MidiCard } from "./MidiCard";
 import { Neck, PAL } from "./Neck";
-import { SoundCard } from "./SoundCard";
+import { SoundCard, useSound } from "./SoundCard";
 import { TunerCard } from "./TunerCard";
 import { MIDI_IN, MIDI_OUT, useMidiPlayer } from "./useMidiPlayer";
 
@@ -68,18 +68,50 @@ export function FretboardApp() {
     history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
   }, [state, ready]);
 
-  // ---- pulse dots as notes sound ----
-  useEffect(
-    () =>
-      onNote((midi) => {
-        neckWrap.current?.querySelectorAll(`.dot[data-midi="${midi}"]`).forEach((g) => {
-          g.classList.remove("ring");
-          void (g as SVGGElement).getBoundingClientRect();
-          g.classList.add("ring");
-        });
-      }),
-    [],
-  );
+  // ---- light up what's sounding: pulse fret dots, press piano keys ----
+  useEffect(() => {
+    const keyTimers = new Map<Element, number>();
+    const off = onNote((midi) => {
+      const root = neckWrap.current;
+      if (!root) return;
+      root.querySelectorAll(`.dot[data-midi="${midi}"]`).forEach((g) => {
+        g.classList.remove("ring");
+        void (g as SVGGElement).getBoundingClientRect();
+        g.classList.add("ring");
+      });
+      root.querySelectorAll(`.pkey[data-midi="${midi}"]`).forEach((k) => {
+        k.classList.add("lit");
+        clearTimeout(keyTimers.get(k));
+        keyTimers.set(k, window.setTimeout(() => k.classList.remove("lit"), 420));
+      });
+    });
+    return () => { off(); keyTimers.forEach((t) => clearTimeout(t)); };
+  }, []);
+
+  // ---- picking a Piano / Ukulele / Bass / Guitar voice shows that instrument ----
+  const inst = useSound().inst;
+  const lastInst = useRef(inst);
+  const synced = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (!synced.current) {
+      // On load the view (from the URL) wins: match the voice to it.
+      synced.current = true;
+      const want = TUNING_SOUND[M.tuning.inst];
+      lastInst.current = want;
+      if (want && inst !== want) setInstrument(want);
+      return;
+    }
+    if (lastInst.current === inst) return;
+    lastInst.current = inst;
+    const family = { piano: "Piano", ukulele: "Ukulele", bass: "Bass", guitar: "Guitar" }[inst];
+    const fallback = { piano: "piano", ukulele: "uke", bass: "bass4", guitar: "standard" }[inst];
+    if (family && fallback && M.tuning.inst !== family) {
+      update({ tuning: fallback });
+      toast(`Showing the ${family.toLowerCase()} · switch back with Instrument · tuning`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inst, ready]);
 
   // ---- playback ----
   const stop = useCallback(() => {
@@ -211,10 +243,9 @@ export function FretboardApp() {
           <div className="controls-grid">
             <label className="field"><span>Instrument · tuning</span>
               <select value={state.tuning} onChange={(e) => {
-                // Follow the instrument family (piano → Piano, bass → Bass, uke → Ukulele). A Piano voice picked
-                // by hand on a guitar tuning is kept until the instrument family changes back from Piano.
-                const before = M.tuning.inst, after = (TUNINGS.find((t) => t.id === e.target.value) ?? TUNINGS[0]).inst;
-                if (after !== before && (after === "Piano" || before === "Piano" || getSound().inst !== "piano")) setInstrument(TUNING_SOUND[after]);
+                // The sound follows the instrument (and picking a voice in Sound switches the view, below).
+                const after = (TUNINGS.find((t) => t.id === e.target.value) ?? TUNINGS[0]).inst;
+                if (getSound().inst !== TUNING_SOUND[after]) { lastInst.current = TUNING_SOUND[after]; setInstrument(TUNING_SOUND[after]); }
                 update({ tuning: e.target.value });
               }}>
                 {Object.entries(TUNING_GROUPS).map(([inst, ts]) => (

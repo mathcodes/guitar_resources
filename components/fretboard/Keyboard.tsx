@@ -79,7 +79,7 @@ export function Keyboard({ M, P, labels, exportMode = false, onPointerDown, midi
     >
       {exportMode && <rect x={0} y={0} width={G.W} height={G.H} fill={P.bg} />}
       {ordered.map((k) => (
-        <rect key={k.midi} className="pkey" data-midi={k.midi} x={k.x + 0.5} y={mT} width={k.w - 1} height={k.h} rx={k.black ? 3 : 5}
+        <rect key={k.midi} className={k.black ? "pkey black" : "pkey"} data-midi={k.midi} x={k.x + 0.5} y={mT} width={k.w - 1} height={k.h} rx={k.black ? 3 : 5}
           fill={k.black ? "#15161a" : "#f7f5ef"} stroke={k.black ? "#000" : "#b9b4a8"} strokeWidth={1} />
       ))}
       {/* Octave labels under each C */}

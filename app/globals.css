@@ -320,3 +320,9 @@ label.btn { cursor: pointer; }
 .tuner-meter .hub { fill: var(--card); stroke: var(--line-hi); stroke-width: 2; }
 .tuner-strings { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
 .tuner-strings .chip.hot:not(.on) { border-color: #22c55e; }
+/* Keys light up while they sound (clicks, scale/chord playback, voicings) and stay down during MIDI playback */
+.neck.keyboard .pkey { transition: fill .08s; }
+.neck.keyboard .pkey.lit { fill: #fde68a; }
+.neck.keyboard .pkey.black.lit { fill: #b45309; }
+.neck.keyboard .pkey.held { fill: #bbf7d0; }
+.neck.keyboard .pkey.black.held { fill: #15803d; }
