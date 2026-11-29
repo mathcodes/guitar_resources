@@ -9,7 +9,7 @@ import { useTuner } from "./useTuner";
 const IN_TUNE = 5; // cents
 
 /** Chromatic tuner that follows the selected tuning: auto-detects the nearest string, or lock onto one. */
-export function TunerCard({ M, toast }: { M: Model; toast: (m: string) => void }) {
+export function TunerCard({ M, toast, compact }: { M: Model; toast: (m: string) => void; compact?: boolean }) {
   const t = useTuner(toast);
   const [lock, setLock] = useState<number | null>(null); // string index, null = auto
   useEffect(() => setLock(null), [M.tuning.id]);
@@ -41,7 +41,7 @@ export function TunerCard({ M, toast }: { M: Model; toast: (m: string) => void }
   const state = !r ? "idle" : Math.abs(cents) <= IN_TUNE ? "ok" : cents < 0 ? "flat" : "sharp";
   const heard = r ? midiName(r.midi) : null;
 
-  let status = t.on ? "Play a single note…" : "Start the tuner and allow the microphone. Tap a string to hear its pitch.";
+  let status = t.on ? "Play a single note…" : compact ? "Tap a string to hear it." : "Start the tuner and allow the microphone. Tap a string to hear its pitch.";
   if (r) {
     if (state === "ok") status = `In tune · ${target!.label}`;
     else if (Math.abs(cents) >= 50) status = `${cents < 0 ? "Tune up" : "Tune down"} to ${target!.label} (${Math.abs(cents / 100).toFixed(1)} semitones ${cents < 0 ? "flat" : "sharp"})`;
@@ -49,14 +49,14 @@ export function TunerCard({ M, toast }: { M: Model; toast: (m: string) => void }
   }
 
   return (
-    <section className="card tuner-card" aria-label="Tuner">
+    <section className={compact ? "tuner-mini" : "card tuner-card"} aria-label="Tuner">
       <div className="tuner-head">
         <div>
-          <h3>Tuner <span className="tag">{M.isPiano ? "chromatic" : `${M.tuning.inst} · ${M.tuning.label}`}</span></h3>
+          <h3>Tuner {!compact && <span className="tag">{M.isPiano ? "chromatic" : `${M.tuning.inst} · ${M.tuning.label}`}</span>}</h3>
           <p className="sub">{status}</p>
         </div>
         <button className={`btn primary ${t.on ? "playing" : ""}`} onClick={t.toggle}>
-          {t.on ? "■ Stop tuner" : "🎤 Start tuner"}
+          {t.on ? (compact ? "■ Stop" : "■ Stop tuner") : (compact ? "🎤 Start" : "🎤 Start tuner")}
         </button>
       </div>
 
@@ -87,7 +87,7 @@ export function TunerCard({ M, toast }: { M: Model; toast: (m: string) => void }
       {strings.length > 0 && (
         <div className="tuner-strings" role="group" aria-label="Target string">
           <button className={`chip ${lock == null ? "on" : ""}`} onClick={() => setLock(null)} title="Pick the nearest string automatically">
-            <span className="rn">Auto</span><span className="cn">nearest</span>
+            <span className="rn">Auto</span>{!compact && <span className="cn">nearest</span>}
           </button>
           {strings.map((s, i) => {
             const oct = Math.floor(s.midi / 12) - 1;

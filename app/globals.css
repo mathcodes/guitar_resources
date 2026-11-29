@@ -326,3 +326,55 @@ label.btn { cursor: pointer; }
 .neck.keyboard .pkey.black.lit { fill: #b45309; }
 .neck.keyboard .pkey.held { fill: #bbf7d0; }
 .neck.keyboard .pkey.black.held { fill: #15803d; }
+
+/* ───────────── Music Multitool layout (Nov 2026) ───────────── */
+/* Scale card: notes + diatonic chords on the left, compact tuner in the bottom-right */
+.scale-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: end; }
+.scale-main { min-width: 0; }
+.tuner-mini { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); }
+.tuner-mini .tuner-head { gap: 8px; align-items: center; }
+.tuner-mini .tuner-head h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+.tuner-mini .sub { margin: 0; font-size: 11.5px; color: var(--muted); }
+.tuner-mini .btn.primary { min-width: 0; height: 30px; padding: 0 10px; font-size: 12px; }
+.tuner-mini .tuner-body { gap: 10px; margin-top: 6px; flex-wrap: nowrap; }
+.tuner-mini .tuner-readout { min-width: 64px; }
+.tuner-mini .tuner-readout b { font-size: 30px; }
+.tuner-mini .tuner-readout b sub { font-size: 13px; }
+.tuner-mini .tuner-readout small { font-size: 10.5px; margin-top: 3px; }
+.tuner-mini .tuner-meter { width: 150px; }
+.tuner-mini .tuner-strings { gap: 4px; margin-top: 6px; }
+.tuner-mini .tuner-strings .chip { padding: 3px 7px; flex-direction: row; align-items: baseline; gap: 4px; }
+.tuner-mini .tuner-strings .chip .rn { font-size: 10px; }
+.tuner-mini .tuner-strings .chip .cn { font-size: 12px; }
+
+/* Lean instrument row above the neck */
+.inst-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 0 2px; flex-wrap: wrap; }
+.inst-row { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.inst-bar .inst { gap: 7px; padding: 4px 10px 4px 4px; border-radius: 999px; }
+.inst-bar .inst .ico { width: 26px; height: 26px; border-radius: 999px; font-size: 11px; }
+.inst-bar .inst b { font-size: 13px; font-weight: 600; }
+.inst-bar .btn { height: 32px; }
+
+/* Chord voicings + compact effects side by side */
+.chords-fx-row { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: start; }
+.chords-fx-row > .card { margin-bottom: 14px; }
+.fx-card { padding: 14px; }
+.fx-card .card-head h3 { font-size: 15px; }
+.fx-card .sub { font-size: 12px; }
+.btn.small { height: 28px; padding: 0 9px; font-size: 12px; }
+.fx-stack { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.fx-card .fx { padding: 7px 10px; border-radius: 10px; }
+.fx-card .fx-top { align-items: center; margin-bottom: 0; }
+.fx-card .fx-top b { font-size: 13px; }
+.fx-card .switch .track { width: 30px; height: 17px; }
+.fx-card .switch .track::after { width: 11px; height: 11px; }
+.fx-card .switch input:checked + .track::after { transform: translateX(13px); }
+.fx-card .fx-row { grid-template-columns: 50px 1fr 44px; font-size: 11px; margin-top: 4px; gap: 6px; }
+.fx-card .fx-row em { font-size: 10.5px; }
+.fx-card .fx:not(.on) .fx-row { display: none; }
+
+@media (max-width: 900px) {
+  .scale-body, .chords-fx-row { grid-template-columns: 1fr; }
+  .tuner-mini { justify-self: end; width: min(320px, 100%); }
+}
+.chords-fx-row .voicing-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }

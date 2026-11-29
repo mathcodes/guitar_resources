@@ -21,7 +21,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     tools: [
       {
         href: "/fretboard",
-        name: "Fretboard Visualizer",
+        name: "Music Multitool",
         blurb: "Scales, modes, CAGED shapes and diatonic chords on any tuning.",
         icon: "fretboard",
       },

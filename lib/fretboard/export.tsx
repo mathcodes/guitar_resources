@@ -96,6 +96,6 @@ export async function exportPDF(M: Model, state: FretState, title: string, sub: 
   doc.text("Notes: " + notes, 36, Math.min(PH - 48, 92 + ih + 28), { maxWidth: PW - 72 });
   doc.setFontSize(8);
   doc.setTextColor(140, 147, 163);
-  doc.text("Fretboard Scale Visualizer", 36, PH - 24);
+  doc.text("Music Multitool", 36, PH - 24);
   doc.save(fileBase(M, state) + ".pdf");
 }
