@@ -81,6 +81,12 @@ export function useMidiPlayer({ M, spell, lefty, onBeforePlay, toast }: Opts) {
       }
     }
     for (const [id, g] of MP.shown) if (!act.has(id)) { g.remove(); MP.shown.delete(id); }
+    // Piano: press the keys that are sounding.
+    const svg = layer.ownerSVGElement;
+    if (svg && M.isPiano) {
+      const down = new Set([...act.values()].map((n) => String(n.p)));
+      svg.querySelectorAll<SVGElement>(".pkey").forEach((k) => k.classList.toggle("held", down.has(k.dataset.midi ?? "")));
+    }
     // Piano: place on the key; guitar family: on the string/fret the mapper chose.
     let place: (n: MappedNote) => { cx: number; cy: number } | null, R: number;
     if (M.isPiano) {
@@ -123,6 +129,7 @@ export function useMidiPlayer({ M, spell, lefty, onBeforePlay, toast }: Opts) {
   const clearLayer = () => {
     MP.shown.forEach((g) => g.remove());
     MP.shown.clear();
+    layerRef.current?.ownerSVGElement?.querySelectorAll(".pkey.held").forEach((k) => k.classList.remove("held"));
   };
 
   // ---- transport ----

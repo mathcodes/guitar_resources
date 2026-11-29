@@ -21,7 +21,8 @@ npm run build   # production build; every page except /api/omr is statically pre
 ## Fretboard Scale Visualizer
 
 - **Instruments and tunings:** piano (a C3–C6 keyboard, first in the list), 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 4- and 5-string bass, and ukulele (re-entrant gCEA)
-- **Piano view:** picking Piano swaps the neck for a three-octave keyboard with the same colours, labels, chord highlighting, MIDI playback and PNG/PDF export. Click a key to hear it. Choosing Piano also switches the sound to the piano voice.
+- **Piano view:** picking Piano swaps the neck for a three-octave keyboard with the same colours, labels, chord highlighting, MIDI playback and PNG/PDF export. Click a key to hear it. Keys light up while they sound (clicks, scale and chord playback, voicing cards) and stay pressed while a MIDI file plays.
+- **Voice and view stay in sync:** choosing the Piano, Ukulele, Bass or Guitar voice in Sound switches the view to that instrument (keyboard, uke neck, 4-string bass, standard guitar), and choosing an instrument in Instrument · tuning switches the voice. Notes pulse on the neck as they play.
 - **Chords in this scale:** a card for each diatonic chord (triads or 7ths, following the Triads/7ths switch), each with a chord diagram coloured by chord tone. Click a card to select that chord and hear it, then click again to step through its voicings.
   - Guitar, bass and ukulele voicings are worked out for the current tuning (`lib/fretboard/voicings.ts`). Each voicing has the root in the bass and only chord tones, with every tone present (a 7th chord may drop its 5th). It fits a 4-fret span with at most 4 fingers, counting a barre as one, and mutes only on the bass side plus at most one inside the grip. The cards show one voicing per neck position, from low to high, up to 8.
   - On piano, the voicings are the root position, each inversion, and a spread voicing.
