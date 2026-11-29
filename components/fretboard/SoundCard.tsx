@@ -19,49 +19,49 @@ export function testSound(M: Model) {
   tones.forEach((r, k) => playNote(root + r, 1.0 + k * 0.03, 0.6));
 }
 
-export function SoundCard({ M, toast }: { M: Model; toast: (m: string) => void }) {
+/** Lean row of instrument voices: sits directly above the neck / keyboard. */
+export function InstrumentBar({ M }: { M: Model }) {
   const S = useSound();
-  const active = FX_DEF.filter((f) => S.fx[f.id].on).map((f) => f.name);
-
   const pick = (id: InstrumentId) => {
     if (setInstrument(id)) testSound(M);
   };
-
   return (
-    <section className="card sound-card" aria-label="Sound">
-      <div className="card-head">
-        <div>
-          <h3>Sound</h3>
-          <p className="sub">
-            {INSTRUMENTS[S.inst].name}
-            {active.length ? " → " + active.join(" → ") : ", no effects"}. Applies to clicked frets, scale/chord playback and MIDI.
-          </p>
-        </div>
-        <div className="actions">
-          <button className="btn" title="Play a short phrase with the current sound" onClick={() => testSound(M)}>♪ Test sound</button>
-          <button className="btn ghost" onClick={() => { resetFx(); toast("Effects reset"); }}>Reset effects</button>
-        </div>
-      </div>
-
-      <span className="sec-label">Instrument</span>
-      <div className="inst-grid" role="radiogroup" aria-label="Instrument sound">
+    <section className="inst-bar" aria-label="Instrument sound">
+      <span className="opt-label">Sound</span>
+      <div className="inst-row" role="radiogroup" aria-label="Instrument sound">
         {(Object.entries(INSTRUMENTS) as [InstrumentId, (typeof INSTRUMENTS)[InstrumentId]][]).map(([id, it]) => (
           <button key={id} className={`inst ${S.inst === id ? "on" : ""}`} role="radio" aria-checked={S.inst === id}
-            style={{ "--c": it.color } as React.CSSProperties} onClick={() => pick(id)}>
+            title={it.desc} style={{ "--c": it.color } as React.CSSProperties} onClick={() => pick(id)}>
             <span className="ico" aria-hidden>{it.ico}</span>
-            <span><b>{it.name}</b><small>{it.desc}</small></span>
+            <b>{it.name}</b>
           </button>
         ))}
       </div>
+      <button className="btn" title="Play a short phrase with the current sound" onClick={() => testSound(M)}>♪ Test</button>
+    </section>
+  );
+}
 
-      <span className="sec-label">Effects</span>
-      <div className="fx-grid">
+/** Compact effects panel: sits to the right of the chord voicings. */
+export function EffectsCard({ toast }: { toast: (m: string) => void }) {
+  const S = useSound();
+  const active = FX_DEF.filter((f) => S.fx[f.id].on).map((f) => f.name);
+  return (
+    <section className="card fx-card" aria-label="Effects">
+      <div className="card-head">
+        <div>
+          <h3>Effects</h3>
+          <p className="sub">{INSTRUMENTS[S.inst].name}{active.length ? " → " + active.join(" → ") : ", dry"}</p>
+        </div>
+        <button className="btn ghost small" onClick={() => { resetFx(); toast("Effects reset"); }}>Reset</button>
+      </div>
+      <div className="fx-stack">
         {FX_DEF.map((fx) => {
           const st = S.fx[fx.id];
           return (
             <div key={fx.id} className={`fx ${st.on ? "on" : ""}`}>
               <div className="fx-top">
-                <div><b>{fx.name}</b><small>{fx.desc}</small></div>
+                <b title={fx.desc}>{fx.name}</b>
                 <label className="switch" title={`Turn ${fx.name} ${st.on ? "off" : "on"}`}>
                   <input type="checkbox" checked={st.on} aria-label={fx.name} onChange={(e) => setFx(fx.id, { on: e.target.checked })} />
                   <span className="track" aria-hidden />
