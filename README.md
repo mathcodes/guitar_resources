@@ -9,6 +9,7 @@ Interactive guitar and music theory tools, built with Next.js and Motion. A **To
 | Fretboard Scale Visualizer | `/fretboard` | Scales, modes, CAGED shapes, chord voicings and a tuner on piano, guitar, bass and ukulele |
 | Circle of Fifths | `/circle-of-fifths` | A rotating key wheel with a sliding window, plus each key's chords, signature, scales and playable progressions |
 | Score to MIDI | `/score-to-midi` | Upload a PDF or photo of sheet music and get MIDI, MusicXML, a notation preview and playback on the fretboard |
+| Synth | `/synth` | A 16-voice subtractive synth (ADSR, resonant low-pass, delay, reverb) played from the computer keyboard, mouse/touch or a MIDI controller |
 
 ## Run locally
 
@@ -72,6 +73,14 @@ npm run build   # production build; every page except /api/omr is statically pre
 
 **Setup:** on Vercel, AI Gateway authenticates with the project's OIDC token, so nothing extra is needed once AI Gateway is enabled for the team. Locally, put `AI_GATEWAY_API_KEY=...` in `.env.local` (or run `vercel env pull`). To use a different model, set `OMR_MODEL` to any AI Gateway vision model that supports structured output.
 
+## Synth
+
+- **Sound:** sine, triangle, square or sawtooth oscillator into an ADSR amp envelope, a resonant low-pass filter, delay, reverb and a limiter that stops 16 voices from clipping (Tone.js, loaded only on this page)
+- **Playing:** computer keys `A`–`;` (W E T Y U O P are sharps) with `Z`/`X` for octave, the on-screen keys (drag for a glissando, multi-touch for chords) or any Web MIDI controller with velocity
+- **Note handling:** each source (keys, pointer, MIDI) holds notes separately, so releasing one doesn't cut off another; held notes survive octave changes and are released when the window loses focus
+- **Controls:** log-scaled cutoff and envelope times, and the patch is saved in the browser
+- On this page `T` plays F♯, so the theme only changes from the header button
+
 ## Project layout
 
 ```
@@ -86,6 +95,8 @@ lib/fretboard/             theory model, audio engine (voices + effects), MIDI p
 lib/circle-of-fifths/      key data and chord synth
 lib/score/                 Score schema, MusicXML and MIDI writers, hand-off to the fretboard
 components/score-to-midi/  upload UI and the OSMD notation preview
+components/synth/          SynthApp, on-screen PianoKeys, computer-keyboard and MIDI input hooks
+lib/synth/                 Tone.js engine (voices + FX chain) and parameter definitions
 styles/                    per-tool CSS, scoped under each tool's root class
 ```
 
