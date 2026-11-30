@@ -235,30 +235,33 @@ export function FretboardApp() {
       <main className="wrap">
         <section className="hero">
           <p className="eyebrow">Piano · Guitar · Bass · Ukulele</p>
-          <h1>Fretboard <span className="grad">Scale Visualizer</span></h1>
+          <h1>Music <span className="grad">Multitool</span></h1>
           <p className="lede">Scales, modes, CAGED shapes, chord voicings and a tuner, on any tuning or on piano. Click any fret or key to hear it.</p>
+        </section>
+
+        <section className="card inst-row" aria-label="Instrument and tuning">
+          <label className="field"><span>Instrument · tuning</span>
+            <select value={state.tuning} onChange={(e) => {
+              // The sound follows the instrument (and picking a voice in Sound switches the view, below).
+              const after = (TUNINGS.find((t) => t.id === e.target.value) ?? TUNINGS[0]).inst;
+              if (getSound().inst !== TUNING_SOUND[after]) { lastInst.current = TUNING_SOUND[after]; setInstrument(TUNING_SOUND[after]); }
+              update({ tuning: e.target.value });
+            }}>
+              {Object.entries(TUNING_GROUPS).map(([inst, ts]) => (
+                <optgroup key={inst} label={inst}>
+                  {ts.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {`${t.label}  ·  ${t.notes.split(" ").map((n) => sym(n.replace(/-?\d+$/, ""))).join(" ")}`}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
         </section>
 
         <section className="card" aria-label="Settings">
           <div className="controls-grid">
-            <label className="field"><span>Instrument · tuning</span>
-              <select value={state.tuning} onChange={(e) => {
-                // The sound follows the instrument (and picking a voice in Sound switches the view, below).
-                const after = (TUNINGS.find((t) => t.id === e.target.value) ?? TUNINGS[0]).inst;
-                if (getSound().inst !== TUNING_SOUND[after]) { lastInst.current = TUNING_SOUND[after]; setInstrument(TUNING_SOUND[after]); }
-                update({ tuning: e.target.value });
-              }}>
-                {Object.entries(TUNING_GROUPS).map(([inst, ts]) => (
-                  <optgroup key={inst} label={inst}>
-                    {ts.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {`${t.label}  ·  ${t.notes.split(" ").map((n) => sym(n.replace(/-?\d+$/, ""))).join(" ")}`}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
             <label className="field"><span>Key</span>
               <select value={state.key} onChange={(e) => update({ key: +e.target.value })}>
                 {KEYS.map((names, pc) => <option key={pc} value={pc}>{names.map(sym).join(" / ")}</option>)}
