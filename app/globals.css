@@ -326,3 +326,10 @@ label.btn { cursor: pointer; }
 .neck.keyboard .pkey.black.lit { fill: #b45309; }
 .neck.keyboard .pkey.held { fill: #bbf7d0; }
 .neck.keyboard .pkey.black.held { fill: #15803d; }
+
+/* ───────── Sheet music & tab ───────── */
+.notation-sheet { margin-top: 14px; background: #fff; border-radius: 10px; padding: 8px 6px; overflow-x: auto; min-height: 120px; }
+.notation-sheet svg { display: block; max-width: 100%; }
+.notation-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; font-size: 13.5px; color: var(--muted, inherit); }
+.notation-card .opts .actions { margin-left: auto; }
+.notation-card .stm-error { color: #ef4444; font-size: 13.5px; margin: 10px 0 0; }

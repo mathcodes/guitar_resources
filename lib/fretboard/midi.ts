@@ -1,9 +1,11 @@
 // MIDI support for the Fretboard Visualizer, ported from the original index.html.
 import { mod } from "./theory";
 
-export interface SongNote { track: number; ch: number; midi: number; vel: number; start: number; dur: number }
+/** `start`/`dur` are seconds (for playback); `beat`/`beats` are the same span in quarter notes (for notation). */
+export interface SongNote { track: number; ch: number; midi: number; vel: number; start: number; dur: number; beat: number; beats: number }
 export interface SongTrack { name: string; count: number; drums: boolean }
-export interface Song { name: string; tracks: SongTrack[]; notes: SongNote[] }
+export interface SongMeta { ts: { beats: number; beatType: number }; bpm: number }
+export interface Song { name: string; tracks: SongTrack[]; notes: SongNote[]; meta: SongMeta }
 /** A song note placed on the neck: `p` is the played pitch, `s` the string index (0 = lowest), `f` the fret. */
 export interface MappedNote extends SongNote { p: number; s: number; f: number; id: number }
 
@@ -20,6 +22,7 @@ export function parseMidi(buf: ArrayBuffer): Omit<Song, "name"> {
   const ntrks = d.getUint16(p + 2), div = d.getUint16(p + 4);
   p += hlen;
   const tempos: { tick: number; mpq: number }[] = [];
+  let ts: SongMeta["ts"] | null = null;
   const tracks: { name: string; notes: { ch: number; midi: number; vel: number; t0: number; t1: number }[] }[] = [];
   for (let t = 0; t < ntrks && p + 8 <= d.byteLength; t++) {
     const id = str4(), len = d.getUint32(p); p += 4;
@@ -34,6 +37,7 @@ export function parseMidi(buf: ArrayBuffer): Omit<Song, "name"> {
       if (st === 0xff) {
         const type = u8(), l = vlq();
         if (type === 0x51 && l === 3) tempos.push({ tick, mpq: (d.getUint8(p) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p + 2) });
+        if (type === 0x58 && l >= 2 && !ts) ts = { beats: d.getUint8(p) || 4, beatType: 2 ** d.getUint8(p + 1) };
         if ((type === 0x03 || type === 0x04) && !name) { let s = ""; for (let i = 0; i < l; i++) s += String.fromCharCode(d.getUint8(p + i)); name = s.trim(); }
         p += l;
         if (type === 0x2f) break;
@@ -58,10 +62,14 @@ export function parseMidi(buf: ArrayBuffer): Omit<Song, "name"> {
   }
   // ticks → seconds
   let toSec: (tk: number) => number;
-  if (div & 0x8000) {
+  let toBeat: (tk: number) => number;
+  const smpte = !!(div & 0x8000);
+  if (smpte) {
     const fps = 256 - (div >> 8), tpf = div & 0xff;
     toSec = (tk) => tk / (fps * tpf);
+    toBeat = (tk) => (tk / (fps * tpf)) * 2; // no musical grid in SMPTE files: assume 120 bpm
   } else {
+    toBeat = (tk) => tk / div;
     tempos.sort((a, b) => a.tick - b.tick);
     const segs = [{ tick: 0, sec: 0, mpq: 500000 }];
     for (const tp of tempos) {
@@ -80,11 +88,18 @@ export function parseMidi(buf: ArrayBuffer): Omit<Song, "name"> {
   const meta = tracks.map((tr, i) => {
     for (const n of tr.notes) {
       const start = toSec(n.t0);
-      all.push({ track: i, ch: n.ch, midi: n.midi, vel: n.vel, start, dur: Math.max(0.05, toSec(n.t1) - start) });
+      all.push({
+        track: i, ch: n.ch, midi: n.midi, vel: n.vel, start, dur: Math.max(0.05, toSec(n.t1) - start),
+        beat: toBeat(n.t0), beats: Math.max(0.01, toBeat(n.t1) - toBeat(n.t0)),
+      });
     }
     const drums = tr.notes.length > 0 && tr.notes.every((n) => n.ch === 9);
     return { name: tr.name || `Track ${i + 1}`, count: tr.notes.length, drums };
   });
+  // Tempo in effect at the first note (used for the score's tempo mark).
+  const firstTick = tracks.reduce((m, tr) => tr.notes.reduce((a, n) => Math.min(a, n.t0), m), Infinity);
+  const tempoAt = [...tempos].sort((a, b) => a.tick - b.tick).filter((t) => t.tick <= firstTick).pop();
+  const songMeta: SongMeta = { ts: ts ?? { beats: 4, beatType: 4 }, bpm: smpte ? 120 : Math.round(60e6 / (tempoAt?.mpq ?? 500000)) };
   // Format-0 files put every channel in one track: split them so the picker is still useful.
   if (meta.length === 1 && new Set(all.map((n) => n.ch)).size > 1) {
     const chans = [...new Set(all.map((n) => n.ch))].sort((a, b) => a - b);
@@ -93,9 +108,10 @@ export function parseMidi(buf: ArrayBuffer): Omit<Song, "name"> {
     return {
       tracks: chans.map((c) => ({ name: c === 9 ? "Drums (ch 10)" : `Channel ${c + 1}`, count: all.filter((n) => n.ch === c).length, drums: c === 9 })),
       notes: all.sort((a, b) => a.start - b.start),
+      meta: songMeta,
     };
   }
-  return { tracks: meta, notes: all.sort((a, b) => a.start - b.start) };
+  return { tracks: meta, notes: all.sort((a, b) => a.start - b.start), meta: songMeta };
 }
 
 /** Public-domain sample: Beethoven, "Ode to Joy" (melody + bass), C major, 100 bpm. */
@@ -112,7 +128,7 @@ export function sampleSong(): Song {
     let t = 0;
     line.split("|").forEach((tok) => {
       const [n, b] = tok.split(" ");
-      notes.push({ track, ch: track, midi: N[n], vel, start: t * q, dur: +b * q * 0.95 });
+      notes.push({ track, ch: track, midi: N[n], vel, start: t * q, dur: +b * q * 0.95, beat: t, beats: +b * 0.95 });
       t += +b;
     });
   };
@@ -125,6 +141,7 @@ export function sampleSong(): Song {
       { name: "Bass", count: notes.filter((n) => n.track === 1).length, drums: false },
     ],
     notes: notes.sort((a, b) => a.start - b.start),
+    meta: { ts: { beats: 4, beatType: 4 }, bpm: 100 },
   };
 }
 
