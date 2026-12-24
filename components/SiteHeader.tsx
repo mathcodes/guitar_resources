@@ -114,7 +114,8 @@ export function SiteHeader() {
   // T toggles the theme on every page (as on the original site).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping() || e.metaKey || e.ctrlKey || e.altKey) return;
+      // defaultPrevented: a page (e.g. the synth, where T plays F♯) has claimed the key.
+      if (e.defaultPrevented || isTyping() || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "t" || e.key === "T") toggleTheme();
     };
     document.addEventListener("keydown", onKey);
