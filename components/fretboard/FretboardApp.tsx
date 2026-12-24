@@ -13,6 +13,7 @@ import { useTheme } from "@/lib/theme";
 import { ChordVoicings } from "./ChordVoicings";
 import { Keyboard } from "./Keyboard";
 import { MidiCard } from "./MidiCard";
+import { NotationCard } from "./NotationCard";
 import { Neck, PAL } from "./Neck";
 import { SoundCard, useSound } from "./SoundCard";
 import { TunerCard } from "./TunerCard";
@@ -380,6 +381,8 @@ export function FretboardApp() {
             {legend.map(([c, t]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
           </div>
         </section>
+
+        {midi.song && <NotationCard mp={midi} M={M} toast={toast} />}
       </main>
 
       <footer className="wrap footer">
