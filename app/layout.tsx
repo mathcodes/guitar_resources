@@ -8,7 +8,7 @@ const FAVICON =
 
 export const metadata: Metadata = {
   title: { default: "Guitar Resources", template: "%s · Guitar Resources" },
-  description: "Interactive guitar and music theory tools: fretboard scale visualizer, circle of fifths and more.",
+  description: "Interactive guitar and music theory tools: Woodshed Studio (scales, chords, tuner, MIDI and sheet music), circle of fifths and more.",
   icons: { icon: FAVICON },
 };
 

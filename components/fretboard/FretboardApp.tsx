@@ -237,7 +237,7 @@ export function FretboardApp() {
       <main className="wrap">
         <section className="hero">
           <p className="eyebrow">Piano · Guitar · Bass · Ukulele</p>
-          <h1>Fretboard <span className="grad">Scale Visualizer</span></h1>
+          <h1>Woodshed <span className="grad">Studio</span></h1>
           <p className="lede">Scales, modes, CAGED shapes, chord voicings and a tuner, on any tuning or on piano. Click any fret or key to hear it.</p>
         </section>
 
