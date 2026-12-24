@@ -13,6 +13,7 @@ import { useTheme } from "@/lib/theme";
 import { ChordVoicings } from "./ChordVoicings";
 import { Keyboard } from "./Keyboard";
 import { MidiCard } from "./MidiCard";
+import DraggableSections from "./DraggableSections";
 import { NotationCard } from "./NotationCard";
 import { Neck, PAL } from "./Neck";
 import { SoundCard, useSound } from "./SoundCard";
@@ -236,11 +237,13 @@ export function FretboardApp() {
       <main className="wrap">
         <section className="hero">
           <p className="eyebrow">Piano · Guitar · Bass · Ukulele</p>
-          <h1>Fretboard <span className="grad">Scale Visualizer</span></h1>
+          <h1>Woodshed <span className="grad">Studio</span></h1>
           <p className="lede">Scales, modes, CAGED shapes, chord voicings and a tuner, on any tuning or on piano. Click any fret or key to hear it.</p>
         </section>
 
-        <section className="card" aria-label="Settings">
+        <DraggableSections sections={[
+          { id: "settings", label: "Settings", node: (
+<section className="card" aria-label="Settings">
           <div className="controls-grid">
             <label className="field"><span>Instrument · tuning</span>
               <select value={state.tuning} onChange={(e) => {
@@ -302,8 +305,9 @@ export function FretboardApp() {
             </label>
           </div>
         </section>
-
-        <section className="card" aria-label="Scale info">
+          ) },
+          { id: "info", label: "Scale info", node: (
+<section className="card" aria-label="Scale info">
           <div className="info-head">
             <div><h2>{title}</h2><p className="sub">{subtitle}</p></div>
             <div className="actions">
@@ -358,18 +362,23 @@ export function FretboardApp() {
             </div>
           </div>
         </section>
-
-        <ChordVoicings M={M} seventh={state.sev} labels={state.labels} selected={state.chord}
+          ) },
+          { id: "chords", label: "Chord voicings", node: (
+<ChordVoicings M={M} seventh={state.sev} labels={state.labels} selected={state.chord}
           onSelect={(i) => update({ chord: i })} />
-
-        <TunerCard M={M} toast={toast} />
-
-        <SoundCard M={M} toast={toast} />
-
-        <MidiCard mp={midi} currentKey={state.key} currentScale={state.scale}
+          ) },
+          { id: "tuner", label: "Tuner", node: (
+<TunerCard M={M} toast={toast} />
+          ) },
+          { id: "sound", label: "Sound", node: (
+<SoundCard M={M} toast={toast} />
+          ) },
+          { id: "midi", label: "MIDI player", node: (
+<MidiCard mp={midi} currentKey={state.key} currentScale={state.scale}
           onApplyKey={(pc, scale) => update({ key: pc, scale, chord: -1 })} />
-
-        <section className="card neck-card" aria-label={M.isPiano ? "Keyboard" : "Fretboard"}>
+          ) },
+          { id: "neck", label: "Fretboard", node: (
+<section className="card neck-card" aria-label={M.isPiano ? "Keyboard" : "Fretboard"}>
           <div className="neck-scroll" ref={neckWrap}>
             {M.isPiano ? (
               <Keyboard M={M} P={P} labels={state.labels} onPointerDown={onNeckDown} midiLayerRef={midi.refs.layerRef} />
@@ -381,8 +390,9 @@ export function FretboardApp() {
             {legend.map(([c, t]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
           </div>
         </section>
-
-        {midi.song && <NotationCard mp={midi} M={M} toast={toast} />}
+          ) },
+          ...(midi.song ? [{ id: "notation", label: "Sheet music & tab", node: <NotationCard mp={midi} M={M} toast={toast} /> }] : []),
+        ]} />
       </main>
 
       <footer className="wrap footer">
