@@ -28,5 +28,13 @@ export function ToolIcon({ icon, size = 18 }: { icon: Icon; size?: number }) {
           <ellipse cx="14.5" cy="16" rx="1.9" ry="1.4" fill="currentColor" stroke="none" />
         </svg>
       );
+    case "synth":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="5" width="19" height="14" rx="2" />
+          <path d="M7 19v-5M12 19v-5M17 19v-5" strokeWidth={1.2} />
+          <path d="M5 9.5c1.2-2 2.3-2 3.5 0s2.3 2 3.5 0 2.3-2 3.5 0 2.3 2 3.5 0" strokeWidth={1.3} />
+        </svg>
+      );
   }
 }

@@ -1,0 +1,40 @@
+/* Synth — scoped under .syn (shared .card / .seg / .fx / .btn come from globals.css) */
+.syn-head-card .opts { margin-top: 14px; padding-top: 14px; }
+.syn .seg button { text-transform: capitalize; }
+.syn-error { margin: 12px 0 0; color: #f43f5e; font-size: 14px; }
+
+.syn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.syn-grid .fx { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); }
+.syn-grid .fx-row { grid-template-columns: 58px 1fr 64px; }
+
+.syn-keys-card { position: relative; padding: 14px; }
+.syn-keys { display: flex; height: 200px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.syn-white-wrap { position: relative; flex: 1; min-width: 0; }
+.syn-white {
+  height: 100%; margin-right: 2px; border-radius: 0 0 8px 8px; background: #f7f5ef; border: 1px solid #b9b4a8; border-top: 0;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+  color: #8c8778; font-family: var(--mono); font-size: 11px; cursor: pointer; transition: background .06s;
+}
+.syn-black {
+  position: absolute; top: 0; right: calc(-30% - 1px); width: 60%; height: 60%; z-index: 2; border-radius: 0 0 6px 6px;
+  background: #15161a; border: 1px solid #000; border-top: 0; cursor: pointer; transition: background .06s;
+  box-shadow: inset 0 -6px 0 rgba(255,255,255,.06);
+}
+.syn-white.lit { background: #fde68a; }
+.syn-black.lit { background: #b45309; }
+
+.syn-overlay {
+  position: absolute; inset: 14px; z-index: 3; display: grid; place-items: center; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter: blur(2px);
+  color: var(--text); font-size: 15px; font-weight: 600;
+}
+.syn-overlay:hover { background: color-mix(in srgb, var(--bg) 52%, transparent); }
+
+@media (max-width: 900px) { .syn-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) {
+  .syn-grid { grid-template-columns: 1fr; }
+  .syn-keys { height: 170px; }
+  .syn-head-card .opt { width: 100%; }
+  .syn .seg { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1; }
+  .syn .seg button { padding: 0 4px; }
+}

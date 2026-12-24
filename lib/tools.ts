@@ -1,7 +1,7 @@
 // Single source of truth for the Tools dropdown and the landing page.
 // Add a tool: create app/<slug>/page.tsx, then add an entry here.
 
-export type ToolIcon = "fretboard" | "circle" | "score";
+export type ToolIcon = "fretboard" | "circle" | "score" | "synth";
 
 export interface Tool {
   href: string;
@@ -35,6 +35,17 @@ export const TOOL_GROUPS: ToolGroup[] = [
         name: "Circle of Fifths",
         blurb: "Rotating key wheel with chords, key signatures and progressions.",
         icon: "circle",
+      },
+    ],
+  },
+  {
+    label: "Play",
+    tools: [
+      {
+        href: "/synth",
+        name: "Synth",
+        blurb: "A polyphonic synth with envelope, filter and effects. Plays from keys or MIDI.",
+        icon: "synth",
       },
     ],
   },
