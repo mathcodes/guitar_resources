@@ -333,3 +333,26 @@ label.btn { cursor: pointer; }
 .notation-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; font-size: 13.5px; color: var(--muted, inherit); }
 .notation-card .opts .actions { margin-left: auto; }
 .notation-card .stm-error { color: #ef4444; font-size: 13.5px; margin: 10px 0 0; }
+
+/* draggable sections */
+.dnd-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.dnd-main { min-width: 0; }
+.dnd-box { position: relative; }
+.dnd-box.dragging { opacity: .45; }
+.dnd-tools { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.dnd-box:hover .dnd-tools, .dnd-tools:focus-within { opacity: 1; }
+@media (hover: none) { .dnd-tools { opacity: .8; } }
+.dnd-btn { border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 14px; line-height: 1; }
+.dnd-grip { cursor: grab; touch-action: none; }
+.dnd-rail { width: 150px; min-height: 120px; position: sticky; top: 70px; border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; opacity: .55; transition: opacity .15s, border-color .15s; }
+.dnd-rail.live, .dnd-rail:has(.dnd-chip) { opacity: 1; }
+.dnd-rail.over { border-color: currentColor; }
+.dnd-rail-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin: 0; }
+.dnd-rail-hint { font-size: 12px; opacity: .7; margin: 0; }
+.dnd-chip { text-align: left; border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: grab; touch-action: none; }
+.dnd-reset { margin-top: 4px; font-size: 12px; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; opacity: .8; }
+.dnd-ghost { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); font-weight: 600; }
+@media (max-width: 820px) {
+  .dnd-layout { grid-template-columns: 1fr; }
+  .dnd-rail { position: static; width: auto; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; order: -1; }
+}
