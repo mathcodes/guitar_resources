@@ -6,7 +6,7 @@ Interactive guitar and music theory tools, built with Next.js and Motion. A **To
 
 | Tool | Route | What it does |
 | --- | --- | --- |
-| Fretboard Scale Visualizer | `/fretboard` | Scales, modes, CAGED shapes, chord voicings and a tuner on piano, guitar, bass and ukulele |
+| Music Multitool | `/fretboard` | Scales, modes, CAGED shapes, chord voicings and a tuner on piano, guitar, bass and ukulele |
 | Circle of Fifths | `/circle-of-fifths` | A rotating key wheel with a sliding window, plus each key's chords, signature, scales and playable progressions |
 | Score to MIDI | `/score-to-midi` | Upload a PDF or photo of sheet music and get MIDI, MusicXML, a notation preview and playback on the fretboard |
 
@@ -18,7 +18,7 @@ npm run dev     # http://localhost:3000
 npm run build   # production build; every page except /api/omr is statically prerendered
 ```
 
-## Fretboard Scale Visualizer
+## Music Multitool
 
 - **Instruments and tunings:** piano (a C3–C6 keyboard, first in the list), 6-string guitar (Standard, Drop D/C, half and full step down, DADGAD, Open D/G/E/A/C), 4- and 5-string bass, and ukulele (re-entrant gCEA)
 - **Piano view:** picking Piano swaps the neck for a three-octave keyboard with the same colours, labels, chord highlighting, MIDI playback and PNG/PDF export. Click a key to hear it. Keys light up while they sound (clicks, scale and chord playback, voicing cards) and stay pressed while a MIDI file plays.

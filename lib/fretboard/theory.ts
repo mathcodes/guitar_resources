@@ -1,4 +1,4 @@
-// Music theory + instrument model for the Fretboard Scale Visualizer.
+// Music theory + instrument model for the Music Multitool.
 // Ported verbatim (logic-wise) from the original single-file index.html.
 
 export const mod = (n: number, m: number) => ((n % m) + m) % m;
